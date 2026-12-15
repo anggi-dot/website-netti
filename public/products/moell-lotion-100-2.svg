@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF9FB"/>
+      <stop offset="100%" stop-color="#FFDA9E"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg2)"/>
+  <circle cx="300" cy="280" r="175" fill="#FFFFFF" opacity="0.88"/>
+  <!-- Cream swirl illustration -->
+  <path d="M210 315 C220 220, 340 190, 385 265 C415 315, 355 385, 275 370 C235 362, 205 340, 210 315 Z" fill="#FFF4F8" stroke="#F799BC" stroke-width="5"/>
+  <path d="M245 305 C260 250, 330 240, 352 280 C366 306, 332 342, 286 336" fill="none" stroke="#F74D8B" stroke-width="5" stroke-linecap="round"/>
+  <text x="300" y="492" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="22" font-weight="800" fill="#211A1D">Tekstur Lembut &amp; Cepat Meresap</text>
+  <text x="300" y="526" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="16" font-weight="600" fill="#6F6167">Moell Body Lotion 100ml · Galeri Foto 2</text>
+</svg>

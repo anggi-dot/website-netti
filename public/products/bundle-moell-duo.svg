@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF4F8"/>
+      <stop offset="55%" stop-color="#FFE4EE"/>
+      <stop offset="100%" stop-color="#FFDA9E"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg4)"/>
+  <circle cx="300" cy="310" r="205" fill="#FFFFFF" opacity="0.72"/>
+  <!-- Badge -->
+  <rect x="195" y="76" width="210" height="38" rx="19" fill="#C92D64"/>
+  <text x="300" y="100" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">PAKET BUNDLE HEMAT</text>
+  <!-- Left bottle (Lotion) -->
+  <rect x="148" y="206" width="112" height="224" rx="28" fill="#FFFFFF" stroke="#F799BC" stroke-width="4"/>
+  <rect x="180" y="182" width="48" height="24" rx="7" fill="#F74D8B"/>
+  <text x="204" y="314" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#C92D64">Lotion</text>
+  <text x="204" y="336" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#6F6167">100ml</text>
+  <!-- Right bottle (Lotion) -->
+  <rect x="340" y="206" width="112" height="224" rx="28" fill="#FFFFFF" stroke="#F799BC" stroke-width="4"/>
+  <rect x="372" y="182" width="48" height="24" rx="7" fill="#F74D8B"/>
+  <text x="396" y="314" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#C92D64">Lotion</text>
+  <text x="396" y="336" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#6F6167">100ml</text>
+  <!-- Center bottle (Body Wash) -->
+  <rect x="234" y="168" width="132" height="276" rx="34" fill="#FFFFFF" stroke="#B09DED" stroke-width="4.5"/>
+  <rect x="272" y="142" width="56" height="26" rx="8" fill="#C92D64"/>
+  <text x="300" y="286" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="18" font-weight="800" fill="#C92D64">MOELL</text>
+  <text x="300" y="312" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#211A1D">Body Wash</text>
+  <text x="300" y="336" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#B09DED">185ml</text>
+  <text x="300" y="496" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="17" font-weight="800" fill="#211A1D">2x Body Lotion + 1x Body Wash</text>
+  <text x="300" y="532" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#6F6167">Baby Shop by Netti · Foto Katalog 1:1</text>
+</svg>

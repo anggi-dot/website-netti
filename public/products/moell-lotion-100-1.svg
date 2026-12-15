@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF4F8"/>
+      <stop offset="100%" stop-color="#FFE4EE"/>
+    </linearGradient>
+    <linearGradient id="bottle1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF0F5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg1)"/>
+  <circle cx="300" cy="310" r="190" fill="#FFFFFF" opacity="0.65"/>
+  <!-- Pump cap -->
+  <rect x="274" y="102" width="52" height="32" rx="8" fill="#F74D8B"/>
+  <rect x="246" y="130" width="108" height="24" rx="10" fill="#C92D64"/>
+  <!-- Bottle body -->
+  <rect x="200" y="152" width="200" height="318" rx="44" fill="url(#bottle1)" stroke="#F1DDE5" stroke-width="5"/>
+  <!-- Label -->
+  <rect x="220" y="218" width="160" height="196" rx="22" fill="#FFF4F8" stroke="#F799BC" stroke-width="2.5"/>
+  <text x="300" y="264" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="24" font-weight="800" fill="#C92D64">MOELL</text>
+  <text x="300" y="298" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#211A1D">Moist Skin</text>
+  <text x="300" y="322" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#6F6167">Body Lotion</text>
+  <rect x="256" y="346" width="88" height="30" rx="15" fill="#F74D8B"/>
+  <text x="300" y="366" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">100 ml</text>
+  <text x="300" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#6F6167">Baby Shop by Netti · Foto Katalog 1:1</text>
+</svg>

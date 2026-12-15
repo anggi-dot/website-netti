@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF4F8"/>
+      <stop offset="100%" stop-color="#E7E0FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg3)"/>
+  <circle cx="300" cy="310" r="195" fill="#FFFFFF" opacity="0.72"/>
+  <!-- Bubbles -->
+  <circle cx="170" cy="180" r="24" fill="#FFFFFF" stroke="#B09DED" stroke-width="3"/>
+  <circle cx="430" cy="195" r="30" fill="#FFFFFF" stroke="#F799BC" stroke-width="3"/>
+  <circle cx="445" cy="255" r="15" fill="#FFFFFF" stroke="#B09DED" stroke-width="3"/>
+  <!-- Pump dispenser -->
+  <path d="M275 112 L345 112 L345 126 L308 126 L308 148 L292 148 L292 126 L275 126 Z" fill="#C92D64"/>
+  <rect x="252" y="146" width="96" height="22" rx="8" fill="#F74D8B"/>
+  <!-- Bottle -->
+  <rect x="192" y="168" width="216" height="304" rx="46" fill="#FFFFFF" stroke="#E2D5F7" stroke-width="5"/>
+  <rect x="214" y="232" width="172" height="190" rx="22" fill="#F7F4FF" stroke="#B09DED" stroke-width="2.5"/>
+  <text x="300" y="274" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="24" font-weight="800" fill="#C92D64">MOELL</text>
+  <text x="300" y="308" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#211A1D">Bubbles Wash</text>
+  <text x="300" y="332" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#6F6167">Gentle Body Wash</text>
+  <rect x="254" y="356" width="92" height="30" rx="15" fill="#B09DED"/>
+  <text x="300" y="376" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">185 ml</text>
+  <text x="300" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#6F6167">Baby Shop by Netti · Foto Katalog 1:1</text>
+</svg>
