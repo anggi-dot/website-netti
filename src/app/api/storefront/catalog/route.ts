@@ -21,7 +21,8 @@ export async function GET(request: NextRequest) {
       maxPrice: maxPriceRaw ? Number(maxPriceRaw) : undefined,
     });
 
-    const total = data.items.length;
+    // fetchStorefrontCatalog caches/dedupes per-filter responses for 15 seconds in bos-client.
+    const total = data.total > 0 ? data.total : data.items.length;
     const paginatedItems =
       limit > 0 ? data.items.slice((page - 1) * limit, page * limit) : data.items;
     const totalPages = limit > 0 ? Math.max(1, Math.ceil(total / limit)) : 1;

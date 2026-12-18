@@ -5,6 +5,37 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 3: Optimasi Loading, Bundle, Gambar, Katalog & Header GPU-Only
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `perf/loading-optimization` (dari `feat/checkout-pickup-ux`; Phase 2 commit `9b74d56`; Phase 3 belum di-commit/di-push)
+
+**Diubah:**
+- `src/app/layout.tsx`, `src/components/BrandSplashLoader.tsx`, `src/app/globals.css` — overlay splash 820ms dihapus dari root layout; hanya `NettiWordmarkLoader` untuk route loading yang tersisa; CSS overlay dihapus.
+- `src/components/StoreMotionProvider.tsx`, `src/components/admin/AdminQueryProvider.tsx` (baru), `src/app/admin/website/banners/page.tsx` — `QueryClientProvider`/`@tanstack/react-query` keluar dari root publik dan hanya membungkus CMS Banner.
+- `next.config.ts` — `images.unoptimized: true` dipertahankan (storefront masih `<img>`), wildcard `remotePatterns https://**` dihapus; hanya local BOS `/storefront-assets/**`.
+- `public/banners/hero-skincare.webp` (17.866 B), `public/banners/hero-bundle.webp` (21.410 B) dibuat dari fallback JPG via Sharp; JPG lama dipertahankan untuk kompatibilitas URL lama.
+- `src/components/HeroBentoSection.tsx` — fallback `.webp`, side banner `loading="lazy"`, hero utama tetap `eager` + `fetchPriority="high"`, prop `featuredProducts` dihapus.
+- `src/app/keranjang/page.tsx` — gambar item mendapat `width/height/loading="lazy"/decoding="async"`; `StoreHeader.tsx` logo `width/height`; `StoreFooter.tsx` logo `width/height/loading="lazy"`; `ProductDetailClient.tsx` gambar utama `loading="eager"` + `fetchPriority="high"`.
+- `src/lib/security.ts`, `src/lib/security.test.ts`, `src/components/admin/BannerCmsClient.tsx` — default/fallback gambar hero memakai `.webp`.
+- `src/app/page.tsx`, `src/components/HomeCategoryShowcase.tsx` — `featuredProducts` mati dihapus; shelf 8 produk, showcase maks 8, exclude kode yang sudah tampil di shelf/spotlight; `src/components/HeroCarousel.tsx` (tidak direferensikan) dihapus.
+- `src/lib/bos-client.ts` — TTL + in-flight dedupe per filter katalog 15 detik (maks 100 key), `revalidateSeconds: 15` untuk semua query katalog, metadata `page/limit/totalPages` dari BOS dipetakan bila ada.
+- `src/app/api/storefront/catalog/route.ts`, `src/app/katalog/page.tsx` — komentar strategi cache; route memakai `data.total` bila tersedia; filter tetap diteruskan ke BOS.
+- `src/app/globals.css` — `.header-logo-morph` tidak lagi menganimasikan `width`/`margin-right`; hanya `transform`/`opacity` dengan `will-change: opacity, transform`.
+- Test baru: `src/lib/catalog-cache.test.ts` (TTL + in-flight dedupe).
+- Dokumen: `PERFORMANCE_BUDGET.md`, `BANNER_AND_SLIDER_MANAGER.md`, `MEDIA_ASSET_OPTIMIZATION.md`, `STOREFRONT_UX_AND_LOADING.md`, `STATE_AND_DECISIONS.md`, `TESTING.md`, `API_CONTRACTS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npx vitest run --pool=threads` → Test Files `1 failed | 11 passed (12)`; Tests `3 failed | 63 passed (66)`. Test baru catalog cache lulus; 3 kegagalan hanya baseline `studio-store.test.ts`.
+- `npm run typecheck` → hanya 3 error baseline `studio-store`/route studio; tidak ada error baru.
+- `npm run build` belum dijalankan (Fase 4).
+
+**Status:** Selesai Fase 3; menunggu persetujuan Fase 4. Belum di-commit/di-push.
+
+---
+
 ## 2026-12-19 — Fase 2: Pickup Playforia Lantai 2, Voucher BOS, Mobile Nav & Responsif 390px
 
 **Oleh:** Agen (sesuai persetujuan pengguna)

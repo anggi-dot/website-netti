@@ -188,6 +188,10 @@ export function StoreFooter() {
               <img
                 src="/brand/netti-logo-rect.png"
                 alt={biz.brandName}
+                width={697}
+                height={362}
+                loading="lazy"
+                decoding="async"
                 className="footer-brand-logo"
               />
               <strong className="footer-qr-title">Belanja Cepat &amp; Member Bulanan</strong>

@@ -243,9 +243,7 @@ export interface CatalogQuery {
   maxPrice?: number;
 }
 
-export async function fetchStorefrontCatalog(
-  query: CatalogQuery = {},
-): Promise<StorefrontCatalogResponse> {
+function buildCatalogQueryString(query: CatalogQuery = {}): string {
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);
   if (query.category) params.set("category", query.category);
@@ -254,13 +252,18 @@ export async function fetchStorefrontCatalog(
   if (query.bundleOnly) params.set("bundle", "true");
   if (typeof query.minPrice === "number") params.set("minPrice", String(query.minPrice));
   if (typeof query.maxPrice === "number") params.set("maxPrice", String(query.maxPrice));
+  return params.toString();
+}
 
-  const qs = params.toString();
+async function fetchStorefrontCatalogFromBos(
+  query: CatalogQuery = {},
+): Promise<StorefrontCatalogResponse> {
+  const qs = buildCatalogQueryString(query);
   const raw = await bosFetch<Record<string, unknown>>(
     `/api/storefront/catalog${qs ? `?${qs}` : ""}`,
     {
       method: "GET",
-      revalidateSeconds: qs ? 0 : 15,
+      revalidateSeconds: CATALOG_REVALIDATE_SECONDS,
       timeoutMs: 8000,
     },
   );
@@ -390,8 +393,58 @@ export async function fetchStorefrontCatalog(
     referralProgram,
     storeProfile,
     total: Number(raw.total ?? items.length) || items.length,
+    page: typeof raw.page === "number" ? raw.page : undefined,
+    limit: typeof raw.limit === "number" ? raw.limit : undefined,
+    totalPages: typeof raw.totalPages === "number" ? raw.totalPages : undefined,
     syncedAt: typeof raw.syncedAt === "string" ? raw.syncedAt : new Date().toISOString(),
   };
+}
+
+const CATALOG_REVALIDATE_SECONDS = 15;
+const CATALOG_CACHE_TTL_MS = 15_000;
+const CATALOG_CACHE_MAX_ENTRIES = 100;
+
+interface CatalogCacheEntry {
+  expiresAt: number;
+  data: StorefrontCatalogResponse;
+}
+
+const catalogCache = new Map<string, CatalogCacheEntry>();
+const catalogInFlight = new Map<string, Promise<StorefrontCatalogResponse>>();
+
+/**
+ * Per-filter TTL + in-flight dedupe for catalog reads. This absorbs repeated
+ * filter/pagination requests for 15 seconds and shares concurrent identical
+ * requests instead of pulling the full BOS catalog each time. Callers still
+ * receive the complete BOS catalog response; pagination stays local.
+ */
+export async function fetchStorefrontCatalog(
+  query: CatalogQuery = {},
+): Promise<StorefrontCatalogResponse> {
+  const key = buildCatalogQueryString(query) || "__all__";
+  const now = Date.now();
+  const cached = catalogCache.get(key);
+  if (cached && cached.expiresAt > now) return cached.data;
+  if (cached) catalogCache.delete(key);
+
+  const pending = catalogInFlight.get(key);
+  if (pending) return pending;
+
+  const request = fetchStorefrontCatalogFromBos(query)
+    .then((data) => {
+      catalogCache.set(key, { expiresAt: Date.now() + CATALOG_CACHE_TTL_MS, data });
+      if (catalogCache.size > CATALOG_CACHE_MAX_ENTRIES) {
+        const oldestKey = catalogCache.keys().next().value;
+        if (oldestKey !== undefined) catalogCache.delete(oldestKey);
+      }
+      return data;
+    })
+    .finally(() => {
+      catalogInFlight.delete(key);
+    });
+
+  catalogInFlight.set(key, request);
+  return request;
 }
 
 export async function fetchStorefrontProduct(

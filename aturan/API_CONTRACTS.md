@@ -5,7 +5,7 @@
 ## 1. Endpoint BFF storefront (`/api/storefront/*`)
 | Method & Path | Fungsi | Rate limit | Catatan |
 |---|---|---|---|
-| GET `/catalog` | Ambil katalog | — | Diteruskan ke BOS; cache |
+| GET `/catalog` | Ambil katalog | — | Diteruskan ke BOS; cache/dedupe per filter 15 detik di `bos-client` |
 | GET `/products/[code]` | Detail produk | — | DTO zero-HPP |
 | POST `/shipping/quote` | Tarif ongkir | `shipping_quote` 30/60s | Input divalidasi |
 | POST `/orders` | Buat pesanan | `checkout` 10/60s | Body maks 32 KB; schema ketat; idempoten |

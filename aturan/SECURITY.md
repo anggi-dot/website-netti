@@ -26,7 +26,7 @@
 - CSP hanya `frame-ancestors`; belum ada CSP penuh (script/style/img/frame).
 - Admin belum 2FA, belum RBAC multi-pengguna, belum audit log server-side.
 - Pelanggan belum punya autentikasi/sesi.
-- `images.remotePatterns` menerima semua `https://**`; `unoptimized: true`.
+- `images.unoptimized: true` dipertahankan; wildcard `https://**` dihapus, `remotePatterns` hanya local BOS `/storefront-assets/**`.
 - Tanpa `WEBSITE_ADMIN_API_SECRET`, akses admin/upload ditolak di semua mode (fail-closed), termasuk development.
 - Tidak ada manajemen/pencabutan sesi (cookie valid sampai exp).
 - `npm run check` belum hijau (3 error tsc) — risiko regresi.

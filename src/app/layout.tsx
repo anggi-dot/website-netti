@@ -11,7 +11,6 @@ import { ConsentProvider } from "@/components/ConsentBanner";
 import { WishlistProvider } from "@/components/WishlistContext";
 import { StoreIconProvider } from "@/components/icons/StoreIcons";
 import { StoreMotionProvider } from "@/components/StoreMotionProvider";
-import { BrandSplashLoader } from "@/components/BrandSplashLoader";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
@@ -46,7 +45,6 @@ export default function RootLayout({
                   <a href="#main-content" className="skip-to-content">
                     Langsung ke konten utama
                   </a>
-                  <BrandSplashLoader />
                   <Suspense fallback={null}>
                     <ReferralCapture />
                   </Suspense>

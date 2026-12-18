@@ -80,15 +80,15 @@ describe("Security Hardening — netti.id", () => {
     expect(sanitizeHref("//evil.example/phish")).toBe("/katalog");
     expect(sanitizeHref("/katalog?brand=Moell")).toBe("/katalog?brand=Moell");
     expect(sanitizeHref("https://netti.id/promo")).toBe("https://netti.id/promo");
-    expect(sanitizeImageUrl("javascript:alert(1)")).toBe("/banners/hero-skincare.jpg");
+    expect(sanitizeImageUrl("javascript:alert(1)")).toBe("/banners/hero-skincare.webp");
 
     const xssBanner = websiteBannerFormSchema.safeParse({
       title: "Promo",
       subtitle: "",
       ctaLabel: "Klik",
       position: "HERO_SLIDER",
-      imageUrlDesktop: "/banners/hero-skincare.jpg",
-      imageUrlMobile: "/banners/hero-skincare.jpg",
+      imageUrlDesktop: "/banners/hero-skincare.webp",
+      imageUrlMobile: "/banners/hero-skincare.webp",
       linkUrl: "javascript:alert(document.cookie)",
       linkType: "EXTERNAL",
       isActive: true,

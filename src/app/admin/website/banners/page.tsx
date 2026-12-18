@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth-security";
 import { BannerCmsClient } from "@/components/admin/BannerCmsClient";
 import type { WebsiteBannerDto } from "@/lib/banner-schema";
+import { AdminQueryProvider } from "@/components/admin/AdminQueryProvider";
 
 export const dynamic = "force-dynamic";
 
@@ -28,5 +29,9 @@ export default async function AdminWebsiteBannersPage() {
     initialBanners = [];
   }
 
-  return <BannerCmsClient initialBanners={initialBanners} />;
+  return (
+    <AdminQueryProvider>
+      <BannerCmsClient initialBanners={initialBanners} />
+    </AdminQueryProvider>
+  );
 }

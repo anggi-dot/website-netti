@@ -15,7 +15,7 @@
 ## Skema banner (Zod, strict)
 `title` 2–140, `subtitle` ≤260, `ctaLabel` ≤48, `position` enum, `imageUrlDesktop`/`imageUrlMobile` (wajib, path lokal atau URL HTTPS; HTTP hanya localhost/127.0.0.1), `linkUrl` (path lokal atau http/https), `linkType` enum `INTERNAL|EXTERNAL|CATEGORY|PRODUCT`, `isActive`, `sortOrder` 0–999, `startDate`/`endDate` (end ≥ start).
 - Patch partial schema juga ketat (`websiteBannerPatchSchema`).
-- Tampil hanya bila `isActive = true` dan dalam rentang tanggal (`isBannerInSchedule`); jika kosong → fallback aset lokal (`/banners/hero-skincare.jpg`, `/banners/hero-bundle.jpg`).
+- Tampil hanya bila `isActive = true` dan dalam rentang tanggal (`isBannerInSchedule`); jika kosong → fallback aset lokal WebP (`/banners/hero-skincare.webp`, `/banners/hero-bundle.webp`).
 - Live shopping banner terpisah: hanya tampil bila diaktifkan dari BOS.
 
 ## Alur admin

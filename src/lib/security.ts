@@ -213,7 +213,7 @@ export function sanitizeHref(
  */
 export function sanitizeImageUrl(
   raw: string | null | undefined,
-  fallback = "/banners/hero-skincare.jpg",
+  fallback = "/banners/hero-skincare.webp",
 ): string {
   if (!raw || typeof raw !== "string") return fallback;
   const trimmed = raw.trim();

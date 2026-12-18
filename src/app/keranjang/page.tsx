@@ -51,6 +51,10 @@ export default function KeranjangPage() {
                     <img
                       src={item.thumbnailUrl}
                       alt={item.name}
+                      width={76}
+                      height={76}
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   ) : null}

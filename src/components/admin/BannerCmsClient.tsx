@@ -58,8 +58,8 @@ const EMPTY_FORM: WebsiteBannerFormValues = {
   subtitle: "",
   ctaLabel: "Lihat Promo",
   position: "HERO_SLIDER",
-  imageUrlDesktop: "/banners/hero-skincare.jpg",
-  imageUrlMobile: "/banners/hero-skincare.jpg",
+  imageUrlDesktop: "/banners/hero-skincare.webp",
+  imageUrlMobile: "/banners/hero-skincare.webp",
   linkUrl: "/katalog",
   linkType: "INTERNAL",
   isActive: true,
@@ -341,8 +341,8 @@ export function BannerCmsClient({
 
   const previewImg =
     previewMode === "desktop"
-      ? watched.imageUrlDesktop || "/banners/hero-skincare.jpg"
-      : watched.imageUrlMobile || watched.imageUrlDesktop || "/banners/hero-skincare.jpg";
+      ? watched.imageUrlDesktop || "/banners/hero-skincare.webp"
+      : watched.imageUrlMobile || watched.imageUrlDesktop || "/banners/hero-skincare.webp";
 
   return (
     <div className="container content-fade-in" style={{ marginTop: 20 }}>

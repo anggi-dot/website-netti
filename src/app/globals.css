@@ -4368,15 +4368,15 @@ select:focus-visible {
 }
 
 .header-logo-morph {
-  width: calc((1 - var(--mobile-scroll-p, 0)) * 66px);
-  margin-right: calc((1 - var(--mobile-scroll-p, 0)) * 8px);
+  width: 66px;
+  margin-right: 8px;
   opacity: calc(1 - var(--mobile-scroll-p, 0));
   transform: translate3d(calc(var(--mobile-scroll-p, 0) * -8px), 0, 0)
     scale(calc(1 - var(--mobile-scroll-p, 0) * 0.12));
   transform-origin: left center;
   overflow: hidden;
   flex-shrink: 0;
-  will-change: width, opacity, transform;
+  will-change: opacity, transform;
 }
 
 .header-search-box-wrap {
@@ -5331,24 +5331,15 @@ select:focus-visible {
   --font-brand-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.netti-splash-overlay,
 .netti-route-loading {
   display: flex;
   align-items: center;
   justify-content: center;
   background: #ffffff;
-}
-
-.netti-splash-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-}
-
-.netti-route-loading {
   min-height: 62vh;
   width: 100%;
 }
+
 
 .netti-splash-wordmark {
   position: relative;

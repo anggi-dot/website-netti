@@ -7,14 +7,17 @@ import { ArrowRight } from "./icons/StoreIcons";
 import { ProductCard } from "./ProductCard";
 import type { StorefrontProductSummary } from "@/lib/types";
 
+const HOME_SHOWCASE_LIMIT = 8;
 export function HomeCategoryShowcase({
   products,
   categories,
   totalCount,
+  excludeCodes = [],
 }: {
   products: StorefrontProductSummary[];
   categories: string[];
   totalCount: number;
+  excludeCodes?: string[];
 }) {
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
 
@@ -23,6 +26,8 @@ export function HomeCategoryShowcase({
     return ["ALL", ...unique];
   }, [categories]);
 
+  const excludedCodes = useMemo(() => new Set(excludeCodes), [excludeCodes]);
+
   const visibleProducts = useMemo(() => {
     const filtered =
       activeCategory === "ALL"
@@ -30,8 +35,10 @@ export function HomeCategoryShowcase({
         : products.filter(
             (p) => p.category.toLowerCase() === activeCategory.toLowerCase(),
           );
-    return filtered.slice(0, 16);
-  }, [products, activeCategory]);
+    const fresh = filtered.filter((product) => !excludedCodes.has(product.code));
+    const source = fresh.length >= 4 ? fresh : filtered;
+    return source.slice(0, HOME_SHOWCASE_LIMIT);
+  }, [products, activeCategory, excludedCodes]);
 
   return (
     <section className="section" aria-label="Katalog resmi berdasarkan kategori">

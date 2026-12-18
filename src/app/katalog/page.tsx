@@ -52,6 +52,7 @@ export default async function KatalogPage({ searchParams }: KatalogPageProps) {
   let errorMsg: string | null = null;
 
   try {
+    // Active filters are forwarded to BOS; bos-client dedupes and caches each filter key for 15s.
     catalog = await fetchStorefrontCatalog({
       q: q || undefined,
       category: category || undefined,
