@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { StoreIcons } from "./icons/StoreIcons";
@@ -300,7 +301,7 @@ export function StoreHeader() {
   const greetingText = profile.name ? `Hello, ${profile.name}` : "Hello, Bunda";
   const greetingSub = profile.name
     ? "Lihat akun, pesanan & keuntungan member"
-    : "Daftar gratis 10 detik · voucher belanja pertama";
+    : "Daftar gratis 10 detik · cek promo resmi di Checkout";
   const hasAvatarImg = Boolean(profile.avatarUrl && !avatarFailed);
 
   const renderAvatarCircle = (sizeClass: "is-sm" | "is-md") => (
@@ -448,12 +449,14 @@ export function StoreHeader() {
           <div className="container header-single-row header-checkout-row">
             <div className="header-left-group">
               <Link href="/" className="brand-link" aria-label="Beranda Baby Shop by Netti">
-                <img
+                <Image
                   src="/brand/netti-logo-rect.png"
                   alt="Baby Shop by Netti — Caring for Every Step"
-                  className="brand-logo brand-logo-rect"
                   width={697}
                   height={362}
+                  loading="eager"
+                  sizes="(max-width: 767px) 118px, 150px"
+                  className="brand-logo brand-logo-rect"
                 />
               </Link>
               <span className="header-mode-divider" aria-hidden="true" />
@@ -491,11 +494,13 @@ export function StoreHeader() {
                 className="brand-link header-desktop-only"
                 aria-label="Beranda Baby Shop by Netti"
               >
-                <img
+                <Image
                   src="/brand/netti-logo-rect.png"
                   alt="Baby Shop by Netti"
                   width={697}
                   height={362}
+                  loading="eager"
+                  sizes="150px"
                   className="brand-logo brand-logo-rect is-compact"
                 />
               </Link>
@@ -546,11 +551,13 @@ export function StoreHeader() {
               className="brand-link header-logo-morph"
               aria-label="Beranda Baby Shop by Netti"
             >
-              <img
+              <Image
                 src="/brand/netti-logo-rect.png"
                 alt="Baby Shop by Netti — Caring for Every Step"
                 width={697}
                 height={362}
+                loading="eager"
+                sizes="(max-width: 767px) 66px, 150px"
                 className="brand-logo brand-logo-rect"
               />
             </Link>
@@ -656,13 +663,13 @@ export function StoreHeader() {
                   className="brand-link nav-drawer-brand-center"
                   aria-label="Beranda Baby Shop by Netti"
                 >
-                  <img
+                  <Image
                     src="/brand/netti-logo-rect.png"
                     alt="Baby Shop by Netti"
                     width={697}
                     height={362}
                     loading="lazy"
-                    decoding="async"
+                    sizes="150px"
                     className="nav-drawer-logo"
                   />
                 </Link>

@@ -39,8 +39,8 @@ export default function WishlistPage() {
       {/* Ajakan Daftar Akun Ringan saat Membuka Wishlist */}
       <div className="wishlist-register-nudge">
         <span>
-          Daftar akun gratis 10 detik pakai No. WhatsApp agar pesanan lebih cepat dilacak &amp; dapat
-          voucher belanja pertama.
+          Daftar akun gratis 10 detik pakai No. WhatsApp agar pesanan lebih cepat dilacak &amp; menerima
+          info promo resmi dari Baby Shop by Netti.
         </span>
         <Link href="/daftar" className="legal-inline-link" style={{ whiteSpace: "nowrap" }}>
           Daftar akun →

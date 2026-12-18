@@ -1,6 +1,6 @@
 # STOREFRONT UX & LOADING — website_netti
 
-> Status: ✅ Implementasi UI ada di `src/app` & `src/components`. Diperbarui 2026-12-16.
+> Status: ✅ Implementasi UI ada di `src/app` & `src/components`. Diperbarui: 2026-12-19.
 
 ## Peta halaman pembeli
 | Halaman | Path | Catatan |
@@ -8,7 +8,7 @@
 | Beranda | `/` | Hero bento, slot banner, promo bar, kategori, brand, katalog, referral, live shopping; segalanya fallback aman |
 | Katalog | `/katalog` | Filter kategori/brand/harga/tersedia; loading skeleton |
 | Detail produk | `/produk/[code]` | Galeri, varian, stok, qty, +keranjang / beli sekarang |
-| Keranjang | `/keranjang` | Item, voucher, progres gratis ongkir |
+| Keranjang | `/keranjang` | Item, voucher, subsidi ongkir (dari voucher BOS) |
 | Checkout | `/checkout` | Guest checkout, ongkir, voucher, consent legal, hold-to-confirm, Midtrans |
 | Lacak | `/lacak` | Cari nomor order + verifikasi WA |
 | Wishlist | `/wishlist` | Berbasis localStorage perangkat |
@@ -33,4 +33,5 @@
 Ikuti `STYLE.md`/`DESIGN.md` (token, mobile-first, anti-slop). Harga & status selalu dari data; jangan tampilkan angka fiktif. Sediakan `aria-label`/fokus keyboard pada kontrol penting.
 
 ## Yang belum ada
-Belum ada test UI/E2E otomasi; loading state halaman lain belum diverifikasi menyeluruh; LCP belum diukur.
+- E2E Playwright sudah ada (`e2e/storefront.spec.ts`, 390×844 & 1440×900) dengan mock BOS; belum menggantikan uji BOS/Midtrans produksi.
+- Loading state halaman selain beranda/katalog/produk belum diverifikasi menyeluruh; LCP/CLS numerik belum diukur dengan Lighthouse.

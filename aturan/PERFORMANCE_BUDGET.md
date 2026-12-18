@@ -23,10 +23,10 @@
 | Ikon | `@phosphor-icons/react` (tree-shakeable) |
 
 ## Fakta yang perlu diperhatikan
-- `next.config.ts`: `images.unoptimized: true` dipertahankan karena seluruh gambar storefront masih `<img>` biasa (aset BOS/upload dinamis); wildcard `remotePatterns https://**` sudah dihapus, hanya local BOS `/storefront-assets/**` yang tersisa.
+- `next.config.ts`: `images.unoptimized: true` dipertahankan karena gambar produk/banner dinamis BOS masih `<img>`; logo lokal (header/footer) sudah memakai `next/image` dengan dimensi eksplisit dan `sizes`, sementara gambar dinamis memakai `width`/`height`/`sizes`/`loading="lazy"` (hero LCP `eager` + `fetchPriority="high"`). Wildcard `remotePatterns https://**` dihapus.
 - Aset statis `hero-bundle.jpg` & `hero-skincare.jpg` (masing-masing ±450 KB) dipertahankan untuk kompatibilitas URL lama di data BOS, tetapi default UI sekarang memakai WebP ±18–21 KB.
 - `BrandSplashLoader` overlay 820ms dihapus; `@tanstack/react-query` dipindah ke `AdminQueryProvider` khusus CMS Banner; animasi `.header-logo-morph` hanya `transform`/`opacity`.
-- `npm run build` sukses di Fase 4 (Next.js 16.5.1, 32 halaman); belum ada pengukuran Lighthouse/bundle analyzer tercatat di repo.
+- `npm run build` sukses di Fase 4/5 (Next.js 16.5.1, 32 halaman); audit ukuran chunk/route Fase 6 dicatat di `log/PERUBAHAN.md`; belum ada pengukuran Lighthouse/RUM.
 
 ## Cara verifikasi (rekomendasi)
 `npm run build` lalu ukur ukuran route; Lighthouse mobile 375px; audit bucket Sharp; pastikan lazy-load gambar non-hero.

@@ -55,6 +55,7 @@ export default function KeranjangPage() {
                       height={76}
                       loading="lazy"
                       decoding="async"
+                      sizes="76px"
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   ) : null}

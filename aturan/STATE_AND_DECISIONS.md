@@ -23,6 +23,7 @@
 | D-15 | Splash overlay dihapus; React Query hanya di admin Banner CMS; fallback hero WebP; katalog di-cache/dedupe per filter 15s; logo header GPU-only | LCP/CLS/bundle lebih baik tanpa mengorbankan data BOS | `images.unoptimized` tetap aktif sampai semua gambar migrasi ke `next/image`; wildcard remote dihapus |
 | D-16 | Baseline `studio route`/`studio-store.test.ts` diperbaiki; Playwright E2E 390/1440 dengan mock BOS lokal; GitHub Actions gate rilis | Rilis punya gate otomatis dan regresi layout/checkout tertangkap | E2E mock bukan pengganti uji BOS asli; CI belum dieksekusi dari mesin lokal |
 | D-17 | `aturan/DESIGN.md` (designmd YAML tokens + rationale) menjadi sumber token; cleanup upload banner yatim hanya di `public/banners/uploads` dan bukan fallback/shared | Desain dan aset tidak drift; file yatim aman dibersihkan | `design:lint` masuk CI; cleanup best-effort jika BOS list gagal |
+| D-18 | Logo lokal header/footer memakai `next/image`; gambar produk/banner dinamis BOS tetap `<img>` dengan `width`/`height`/`sizes`/`loading="lazy"`; hero LCP `eager` + `fetchPriority="high"` | Optimasi aset aman tanpa memutus URL dinamis BOS | `images.unoptimized: true` dipertahankan; audit chunk Fase 6: 36 chunk / ±1.355 KB total
 
 ## Status implementasi (per 2026-12-19)
 - ✅ Katalog/produk/keranjang/checkout/lacak, consent, wishlist lokal, legal pages, admin CMS (banner + studio), referral tracking, voucher validation, payment simulator sandbox.
