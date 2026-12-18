@@ -15,6 +15,7 @@ import { BrandSplashLoader } from "@/components/BrandSplashLoader";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 
 export const metadata: Metadata = {
   title: "Baby Shop by Netti — Caring for Every Step",
@@ -55,6 +56,7 @@ export default function RootLayout({
                       {children}
                     </main>
                     <StoreFooter />
+                    <MobileBottomNav />
                     <LazyCartDrawer />
                   </div>
                 </ConsentProvider>

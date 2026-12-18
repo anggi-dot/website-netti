@@ -63,6 +63,8 @@ body {
   color: var(--netti-text);
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.5;
+  font-feature-settings: "salt" 0, "ss01" 0, "ss02" 0;
+  font-variant-alternates: normal;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -81,6 +83,8 @@ input,
 select,
 textarea {
   font-family: inherit;
+  font-feature-settings: inherit;
+  font-variant-alternates: inherit;
 }
 
 .container {
@@ -103,7 +107,7 @@ textarea {
   flex: 1;
   width: 100%;
   min-width: 0;
-  padding-bottom: 36px;
+  padding-bottom: 88px;
 }
 
 /* Header 2 Baris ala Lilla.id (Mobile Hide-on-Scroll 0.3s + Desktop Always Fixed) */
@@ -146,8 +150,8 @@ textarea {
 }
 
 .header-mobile-icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid var(--netti-border);
   background: #ffffff;
@@ -1208,7 +1212,7 @@ textarea {
 /* Sticky Mobile CTA for Product Detail */
 .sticky-mobile-cta {
   position: fixed;
-  bottom: 0;
+  bottom: calc(64px + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
   z-index: 42;
@@ -1292,6 +1296,10 @@ textarea {
   color: var(--netti-cta);
 }
 
+.chip-row .chip,
+button.chip {
+  min-height: 44px;
+}
 .panel {
   background: var(--netti-bg);
   border: 1px solid var(--netti-border);
@@ -1845,7 +1853,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 14px;
   border-radius: 999px;
   border: 1.5px solid var(--netti-primary);
@@ -1881,8 +1889,8 @@ textarea {
 }
 
 .qty-stepper-btn {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   background: #f8fafc;
@@ -1954,8 +1962,8 @@ textarea {
 .mobile-sheet-close {
   border: none;
   background: #f8fafc;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
@@ -1965,7 +1973,7 @@ textarea {
 }
 
 .variant-chip {
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 14px;
   border-radius: 10px;
   border: 1.5px solid var(--netti-border);
@@ -2080,7 +2088,7 @@ textarea {
    4-pt spacing · concentric radius · 60:30:10 · GPU-only transforms
    ========================================================================== */
 
-/* 1. Connected Progress Indicator (Gratis Ongkir / Promo Tier) */
+/* 1. Connected Progress Indicator (Subsidi Ongkir / Promo Tier) */
 .shipping-progress-card {
   background: linear-gradient(135deg, #ffffff 0%, #fff7fa 100%);
   background: linear-gradient(135deg in oklch, #ffffff 0%, #fff7fa 100%);
@@ -4382,8 +4390,8 @@ select:focus-visible {
   align-items: center;
   gap: 7px;
   width: 100%;
-  min-height: 36px;
-  height: 36px;
+  min-height: 44px;
+  height: 44px;
   background: #ffffff;
   border: 1.5px solid rgba(219, 39, 119, 0.28);
   border-radius: 10px;
@@ -4465,7 +4473,7 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
+  height: 44px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid rgba(157, 23, 77, 0.24);
@@ -4495,8 +4503,8 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 6px;
   border-radius: 999px;
   border: 1px solid transparent;
@@ -4528,8 +4536,8 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 8px;
   border: none;
@@ -4565,8 +4573,8 @@ select:focus-visible {
 }
 
 .header-search-close {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
@@ -4887,8 +4895,8 @@ select:focus-visible {
   }
 
   .header-icon-action {
-    min-width: 40px;
-    height: 40px;
+    min-width: 44px;
+    height: 44px;
     padding: 0 13px;
   }
 
@@ -4902,7 +4910,7 @@ select:focus-visible {
 
   .header-menu-trigger {
     width: auto;
-    height: 40px;
+    height: 44px;
     padding: 0 16px;
     border-radius: 999px;
     border: 1px solid var(--netti-border);
@@ -5719,6 +5727,7 @@ select:focus-visible {
 
 .welcome-modal-dismiss {
   border: none;
+  min-height: 44px;
   background: transparent;
   color: var(--netti-text-muted);
   font-size: 0.8rem;
@@ -5917,5 +5926,92 @@ select:focus-visible {
 
   .footer-lilla-bottom {
     margin-top: 28px;
+  }
+}
+
+/* ==========================================================================
+   Phase 2 UX hardening: pickup info, mobile targets, typography, 390px header
+   ========================================================================== */
+
+.pickup-info-card {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--netti-primary-light);
+  background: var(--netti-primary-subtle);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 4px;
+}
+
+.pickup-info-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--netti-rose-dark);
+}
+
+.pickup-info-location {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--netti-text);
+}
+
+.pickup-info-detail {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--netti-text-body);
+}
+
+.pickup-info-note {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--netti-text-muted);
+}
+
+.field {
+  min-width: 0;
+}
+
+/* Prices, discounts, quantities, and subtotals stay on a stable numeric grid. */
+.product-price,
+.hero-showcase-price,
+.summary-row,
+.summary-amount,
+.checkout-cost-breakdown,
+.qty-stepper-val,
+.cart-qty-value,
+.shipping-progress-card,
+.promo-countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .header-checkout-row {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .header-checkout-row .header-mode-divider,
+  .header-checkout-row .header-mode-badge {
+    display: none;
+  }
+
+  .header-checkout-row .brand-logo-rect {
+    height: 32px;
+    max-width: 118px;
+  }
+
+  .header-checkout-row .header-menu-trigger {
+    height: 44px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+
+  .header-checkout-row .header-right-cluster {
+    margin-left: auto;
+    gap: 4px;
   }
 }

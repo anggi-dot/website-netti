@@ -1,6 +1,6 @@
 # STATE & DECISIONS — website_netti
 
-> Diperbarui: 2026-12-19. Status repo: branch kerja `fix/upload-security` (dari `main`).
+> Diperbarui: 2026-12-19. Status repo: branch kerja `feat/checkout-pickup-ux` (dari `fix/upload-security`).
 
 ## Keputusan arsitektur (ADR ringkas)
 
@@ -19,12 +19,13 @@
 | D-11 | Rate limit Upstash, failover memory | Lindungi endpoint publik | Wajib set `TRUST_PROXY_HEADERS` di belakang proxy |
 | D-12 | Next.js 16 docs di `node_modules/next/dist/docs` wajib dibaca | Ada breaking changes | Jangan asumsi API versi lama |
 | D-13 | Upload fail-closed: `Content-Length` guard sebelum multipart, Sharp 25 MP, `removeWhiteBg` output ≤2 MB; admin auth fail-closed tanpa secret di semua mode | Cegah DoS parsing/pixel bomb dan akses admin dev di `0.0.0.0` | Admin butuh `WEBSITE_ADMIN_API_SECRET` juga di development; test upload/auth baru |
+| D-14 | Pickup memakai lokasi Playforia Lantai 2 (fallback di `legal-config`) dan voucher checkout divalidasi ke BOS; tidak ada kode promo hardcoded | Zero promo fiktif & informasi pickup konsisten | Alamat jalan hanya dari env; progress subsidi hanya untuk voucher `FREE_SHIPPING` tervalidasi |
 
 ## Status implementasi (per 2026-12-19)
 - ✅ Katalog/produk/keranjang/checkout/lacak, consent, wishlist lokal, legal pages, admin CMS (banner + studio), referral tracking, voucher validation, payment simulator sandbox.
 - 🟡 Referral: baru tracking; wallet/komisi tidak di repo. Member: halaman marketing + env harga; poin tidak di repo.
 - ⛔ Tidak ada di repo: auth pelanggan (login/password/OTP), 2FA/RBAC admin, loyalty points/tiers, wallet/komisi anti-fraud, admin flash sale khusus.
-- ⚠️ Kualitas: `tsc --noEmit` gagal 3 error baseline (`studio-store`/route studio); `vitest` (threads) 51/54 lulus (3 kegagalan baseline `studio-store`); `npm run lint` lulus; `npm run build` belum diverifikasi.
+- ⚠️ Kualitas: `tsc --noEmit` gagal 3 error baseline (`studio-store`/route studio); `vitest` (threads) 62/65 lulus (3 kegagalan baseline `studio-store`); `npm run lint` lulus; `npm run build` belum diverifikasi.
 
 ## Risiko terbuka
 1. `captureServerError("admin_studio_put", err)` di route studio (salah signature).

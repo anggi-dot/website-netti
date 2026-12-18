@@ -15,18 +15,18 @@ const WELCOME_MODAL_SEEN_KEY = "netti_welcome_modal_seen_v1";
 const DEFAULT_POPUP: WebsitePopupConfig = {
   floatingTabEnabled: true,
   floatingTabLabel: "Hemat di sini!",
-  floatingTabTitle: "Promo & Voucher Aktif Bunda",
+  floatingTabTitle: "Promo & Layanan Baby Shop by Netti",
   floatingTabBody:
-    "Gunakan kode voucher resmi di bawah ini atau gabung Member Bulanan Netti Club untuk harga khusus di toko & online.",
-  floatingTabVoucherCode: "GRATISONGKIR",
+    "Voucher resmi yang sedang aktif dapat Bunda gunakan di halaman Checkout. Tidak ada kode promo yang ditampilkan sebelum tersedia dari Netti BOS.",
+  floatingTabVoucherCode: "",
   welcomeModalEnabled: true,
-  welcomeModalBadge: "Hi, ada promo untuk Bunda!",
-  welcomeModalTitle: "Voucher Belanja Pertama Khusus Akun Baru",
+  welcomeModalBadge: "Halo, Bunda!",
+  welcomeModalTitle: "Selamat Datang di Baby Shop by Netti",
   welcomeModalBody:
-    "Daftar akun gratis dalam 10 detik pakai No. WhatsApp untuk menyimpan wishlist, lacak pesanan otomatis, dan langsung pakai voucher NETTIWEB10.",
-  welcomeModalCtaLabel: "Daftar akun & ambil voucher",
+    "Daftar akun gratis untuk menyimpan wishlist, melacak pesanan, dan melihat promo resmi yang tersedia di halaman Checkout.",
+  welcomeModalCtaLabel: "Daftar akun gratis",
   welcomeModalCtaUrl: "/daftar",
-  welcomeModalVoucherCode: "NETTIWEB10",
+  welcomeModalVoucherCode: "",
 };
 
 export function FloatingPromoWidgets({

@@ -379,10 +379,10 @@ export default async function HomePage() {
           <section className="account-vs-member-grid" aria-label="Daftar akun gratis dan langganan member bulanan">
             <div className="panel conversion-card">
               <span className="conversion-eyebrow">Akun gratis · 10 detik</span>
-              <h2 className="conversion-title">Daftar Akun &amp; Dapat Voucher Belanja Pertama</h2>
+              <h2 className="conversion-title">Daftar Akun Gratis &amp; Simpan Wishlist</h2>
               <p className="footer-muted">
-                Simpan wishlist, lacak pesanan otomatis lewat WhatsApp, dan nikmati voucher sambutan
-                untuk pesanan pertama Bunda.
+                Simpan wishlist, lacak pesanan otomatis lewat WhatsApp, dan cek promo resmi yang tersedia di
+                halaman Checkout.
               </p>
               <div className="conversion-actions">
                 <Link href="/daftar" className="btn btn-cta">

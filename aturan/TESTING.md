@@ -3,7 +3,7 @@
 > Diperbarui: 2026-12-19.
 
 ## Framework
-- **Vitest 5.1.2**, test di `src/lib/*.test.ts` (8 file saat ini; alias `@` lewat `vitest.config.ts`).
+- **Vitest 5.1.2**, test di `src/lib/*.test.ts` (11 file saat ini; alias `@` lewat `vitest.config.ts`).
 - Tidak ada Playwright/Cypress terpasang; belum ada test UI/E2E. Test route upload & login admin berbasis Vitest ada di `upload-security.test.ts` dan `admin-auth-route.test.ts`.
 
 ## File test & cakupan
@@ -17,19 +17,22 @@
 | `src/lib/studio-store.test.ts` | Skema studio (3 test gagal baseline) + model stok |
 | `src/lib/upload-security.test.ts` | Guard upload: Content-Length, ukuran file, MIME/konten, SVG/GIF, traversal, >25 MP, removeWhiteBg, preflight klien |
 | `src/lib/admin-auth-route.test.ts` | Login admin fail-closed tanpa secret |
+| `src/lib/legal-config.test.ts` | Lokasi pickup Playforia Lantai 2, alamat order, nilai placeholder |
+| `src/lib/voucher-display.test.ts` | Estimasi diskon dari data voucher BOS (free shipping/RP/persen), bukan kode hardcoded |
+| `src/lib/pickup-order-route.test.ts` | Payload order PICKUP Rp 0 + alamat Playforia; quote PICKUP vs INSTANT BOS |
 
 ## Status aktual (2026-12-19)
 ```text
 npx vitest run --pool=threads
-Test Files  1 failed | 7 passed (8)
-Tests       3 failed | 51 passed (54)
+Test Files  1 failed | 10 passed (11)
+Tests       3 failed | 62 passed (65)
 ```
 3 kegagalan di `studio-store.test.ts`:
 - impor `DEFAULT_STUDIO_CONFIG` yang tidak diekspor (tersedia `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP`);
 - field `welcomeCtaUrl` yang kini `welcomeModalCtaUrl`;
 - payload test tanpa `popupConfig` akibat perubahan skema.
 
-`tsc --noEmit` masih gagal 3 error baseline `studio-store` (lihat `DEBUG_PLAYBOOK.md`), tanpa error baru di luar baseline. `npm run lint` lulus (exit 0, 0 warning); `npm run build` belum dijalankan.
+`tsc --noEmit` masih gagal 3 error baseline `studio-store` (lihat `DEBUG_PLAYBOOK.md`), tanpa error baru di luar baseline. `npm run lint` lulus (exit 0, 0 warning); `npm run build` belum dijalankan. Test pickup, voucher, dan header/positioning baru lulus semua.
 
 ## Cara menjalankan
 ```bash

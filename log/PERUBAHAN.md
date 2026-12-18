@@ -5,6 +5,37 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 2: Pickup Playforia Lantai 2, Voucher BOS, Mobile Nav & Responsif 390px
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `feat/checkout-pickup-ux` (dari `fix/upload-security`; belum di-commit/di-push)
+
+**Diubah:**
+- `src/lib/legal-config.ts` — konstanta `DEFAULT_PICKUP_LOCATION_NAME` ("Playforia Lantai 2 (Baby Shop by Netti)"), `pickupLocationName` di BusinessIdentity, helper `isConfiguredBusinessValue`, `getPickupServiceLabel`, `buildPickupOrderAddress` (alamat jalan hanya dari env bila terkonfigurasi).
+- `src/app/checkout/page.tsx` — kartu info pickup (lokasi, alamat opsional, jam, Rp 0); voucher divalidasi ke `/api/storefront/voucher/validate` dengan debounce/abort; estimasi potongan dari data voucher BOS (`src/lib/voucher-display.ts`), bukan kode hardcoded; `FreeShippingProgress` hanya untuk voucher `FREE_SHIPPING` tervalidasi; grid kota/kode pos & lat/lng memakai `minmax(0, 1fr)`; payload PICKUP Rp 0 + alamat Playforia.
+- `src/lib/voucher-display.ts` (baru) — estimasi tampilan diskon dari tipe/nilai voucher BOS; klien tidak mengirim nominal diskon.
+- `src/components/FreeShippingProgress.tsx` — tanpa kode `GRATISONGKIR` dan tanpa klaim "Gratis Ongkir" penuh; threshold/cap/kode dari voucher BOS tervalidasi.
+- `src/components/CartDrawer.tsx`, `src/app/keranjang/page.tsx`, `src/components/CatalogFilterShell.tsx` — target sentuh tombol tutup/qty/hapus ≥44px; progress subsidi hardcoded dihapus dari drawer.
+- `src/components/FloatingPromoWidgets.tsx`, `src/lib/studio-store.ts` — default popup tanpa kode voucher fiktif dan tanpa janji voucher sambutan.
+- `src/app/daftar/page.tsx`, `src/app/page.tsx` — hapus klaim/penyimpanan `NETTIWEB10` hardcoded; copy promo generik mengacu kanal resmi/BOS.
+- `src/app/api/storefront/orders/route.ts` — alamat PICKUP memakai `buildPickupOrderAddress()`; ongkir tetap 0.
+- `src/app/api/storefront/shipping/quote/route.ts` — label layanan PICKUP memakai `getPickupServiceLabel()`; jalur BOS REGULAR/INSTANT tidak berubah.
+- `src/components/StoreFooter.tsx`, `src/app/kontak/page.tsx`, `src/app/tentang-kami/page.tsx`, `src/app/legal/refund-policy/page.tsx` — referensi pickup konsisten ke Playforia Lantai 2 + alamat env opsional + jam pickup; tidak ada alamat jalan yang dikarang.
+- `src/app/layout.tsx` — render `MobileBottomNav` untuk semua halaman.
+- `src/app/globals.css` — `padding-bottom` mobile `.main-content` 88px; offset `.sticky-mobile-cta` 64px + safe-area; target sentuh header/drawer/qty/chip ≥44px; sembunyikan badge/divider header checkout di <768px; Plus Jakarta Sans `salt/ss01/ss02` off + `font-variant-alternates: normal`; `tabular-nums` untuk harga/diskon/qty/subtotal; CSS kartu pickup.
+- Test baru: `src/lib/legal-config.test.ts`, `src/lib/voucher-display.test.ts`, `src/lib/pickup-order-route.test.ts`.
+- Dokumen: `STYLE.md`, `STORE_PICKUP_AND_BITESHIP.md`, `PROMO_DISCOUNT_AND_VOUCHER.md`, `ORDER_WEBHOOK_AND_STATUS.md`, `API_CONTRACTS.md`, `TESTING.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npx vitest run --pool=threads` → Test Files `1 failed | 10 passed (11)`; Tests `3 failed | 62 passed (65)`. Test baru pickup/voucher lulus semua (11/11); 3 kegagalan hanya baseline `studio-store.test.ts`.
+- `npm run typecheck` → 3 error baseline `studio-store`/route studio saja; tidak ada error tsc baru. `npm run build` belum dijalankan (Fase 4).
+
+**Status:** Selesai Fase 2; menunggu persetujuan Fase 3. Belum di-commit/di-push.
+
+---
+
 ## 2026-12-19 — Fase 1: Keamanan Upload Banner & Auth Admin Fail-Closed
 
 **Oleh:** Agen (sesuai persetujuan pengguna)

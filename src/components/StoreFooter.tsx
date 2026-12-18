@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CaretDown, Sparkle } from "./icons/StoreIcons";
-import { getBusinessIdentity } from "@/lib/legal-config";
+import { getBusinessIdentity, isConfiguredBusinessValue } from "@/lib/legal-config";
 import { CookieSettingsButton } from "./CookieSettingsButton";
 
 const PAYMENT_METHODS = [
@@ -19,10 +19,6 @@ const PAYMENT_METHODS = [
   "Transfer Bank",
 ];
 
-function isConfiguredValue(val: string): boolean {
-  const trimmed = val.trim();
-  return trimmed.length > 0 && !trimmed.startsWith("[") && !trimmed.includes("NEXT_PUBLIC_");
-}
 
 /** Crisp decorative-functional QR badge linking to WhatsApp CS / mobile shopping */
 function QuickQrGraphic() {
@@ -54,7 +50,7 @@ export function StoreFooter() {
   const biz = getBusinessIdentity();
   const [openSection, setOpenSection] = useState<"info" | "pay" | "care" | null>(null);
 
-  const hasAddress = isConfiguredValue(biz.address);
+  const hasAddress = isConfiguredBusinessValue(biz.address);
   const cleanWhatsapp = biz.whatsappDisplay.replace(/\s*\([^)]*NEXT_PUBLIC_[^)]*\)/gi, "").trim();
 
   const toggle = (key: "info" | "pay" | "care") => {
@@ -156,12 +152,18 @@ export function StoreFooter() {
                   {biz.instantCutoff} · Ambil di toko gratis
                 </span>
               </div>
-              {hasAddress && (
-                <div>
-                  <span className="footer-care-label">Alamat toko</span>
-                  <span className="footer-care-value">{biz.address}</span>
-                </div>
-              )}
+              <div>
+                <span className="footer-care-label">Lokasi pickup</span>
+                <span className="footer-care-value">{biz.pickupLocationName}</span>
+                {hasAddress && (
+                  <span className="footer-muted" style={{ display: "block", fontSize: "0.76rem" }}>
+                    {biz.address}
+                  </span>
+                )}
+                <span className="footer-muted" style={{ display: "block", fontSize: "0.76rem" }}>
+                  Jam pickup: {biz.pickupHours} · Rp 0
+                </span>
+              </div>
               <div style={{ marginTop: 6 }}>
                 <CookieSettingsButton />
               </div>

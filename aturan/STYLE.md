@@ -31,7 +31,7 @@
 - **Concentric Border Radius**: `radius_anak = radius_induk - padding` (contoh kartu `16px` + padding `8px` → anak `8px`).
 
 ## 2. Tipografi & Ikonografi
-- Font tunggal self-hosted: **Plus Jakarta Sans** (400, 500, 600, 700, 800); `font-variant-numeric: tabular-nums` untuk seluruh harga, diskon, qty, berat, kuota, countdown/jadwal promo.
+- Font tunggal self-hosted: **Plus Jakarta Sans** (400, 500, 600, 700, 800); glif standar **without alternates** (`font-feature-settings: "salt" 0, "ss01" 0, "ss02" 0; font-variant-alternates: normal;`); `font-variant-numeric: tabular-nums` untuk seluruh harga, diskon, qty, berat, kuota, countdown/jadwal promo.
 - Ikon tunggal: `@phosphor-icons/react` lewat `src/components/icons/StoreIcons.tsx` (`duotone` untuk kategori/layanan; `regular`/`fill` untuk navigasi). **Dilarang keras** emoji mentah sebagai ikon UI.
 - Semua teks deskripsi, syarat promo, dan dokumen legal **rata kiri**; hindari rata tengah paragraf panjang.
 - Teks isi `font-weight: 400`; bobot tebal (700–800) khusus judul dan nominal harga utama.
@@ -48,7 +48,7 @@
 - **Celebration moment:** `canvas-confetti` di-import dinamis **hanya** saat pembayaran berhasil di `/checkout`.
 
 ### 3.2 Prinsip UX & mikro-interaksi
-- **Fitts's Law** — target aksi utama, tombol ikon mobile, stepper, wishlist/keranjang minimal 40–44px.
+- **Fitts's Law** — target aksi utama, tombol ikon mobile, tombol tutup drawer, stepper/qty keranjang, dan chip varian minimal **44px**.
 - **Jakob's Law** — pola ritel Indonesia yang familiar (top promo bar, header pencarian dominan + poin/member + wishlist + keranjang + akun, hero bento + strip promo + katalog berjenjang).
 - **Frequency of Use** — pencarian, kategori cepat, dan tambah ke keranjang selalu mudah dijangkau di layar utama.
 - **Doherty Threshold (< 400ms)** — umpan balik instan (wishlist optimistis, tab `layoutId`, skeleton-to-content).
@@ -58,7 +58,7 @@
 - **Change Blindness Mitigation** — sorotan lembut saat voucher aktif, gratis ongkir terbuka, atau atribusi referral diterapkan.
 - **Peak-End Rule** — momen konfirmasi saat gratis ongkir tercapai dan pesanan berhasil (hormati `prefers-reduced-motion`).
 - **Fling Gesture** — gestur geser cepat pada hero carousel dan swipe-to-action item keranjang mobile.
-- **Mikro-interaksi aktif:** *connected progress indicators* (progres Gratis Ongkir `Rp 150.000` di Cart Drawer & Checkout); *skeleton-to-content* (`loading.tsx` beranda, katalog, detail produk); *real-time input feedback* (voucher, ongkir, `?ref=alias`); *swipe-to-action* item keranjang (tetap ada tombol Hapus aksesibel); *hold-to-confirm* 700ms + dukungan keyboard untuk klaim voucher & buat pesanan; *animated empty-state transition*.
+- **Mikro-interaksi aktif:** *connected progress indicators* (progres subsidi ongkir di Checkout hanya dari voucher `FREE_SHIPPING` yang tervalidasi BOS; bukan kode/target hardcoded); *skeleton-to-content* (`loading.tsx` beranda, katalog, detail produk); *real-time input feedback* (voucher, ongkir, `?ref=alias`); *swipe-to-action* item keranjang (tetap ada tombol Hapus aksesibel); *hold-to-confirm* 700ms + dukungan keyboard untuk klaim voucher & buat pesanan; *animated empty-state transition*.
 - **Header behavior:** mobile (<768px) *hide on scroll down / return on scroll up* (`0.3s cubic-bezier(0.22, 1, 0.36, 1)`); desktop (≥768px) *sticky/fixed*.
 
 ## 4. Mobile-First Density & Breakpoints

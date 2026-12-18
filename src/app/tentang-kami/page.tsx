@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Storefront, StoreIconTile } from "@/components/icons/StoreIcons";
+import { getBusinessIdentity, isConfiguredBusinessValue } from "@/lib/legal-config";
 
 export const metadata: Metadata = {
   title: "Tentang Kami — Baby Shop by Netti",
@@ -8,11 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default function TentangKamiPage() {
-  const storeAddress =
-    process.env.NEXT_PUBLIC_STORE_ADDRESS ||
-    "Kavling Serpong RT 02/04, Kota Tangerang Selatan, Banten 15311";
-  const pickupHours =
-    process.env.NEXT_PUBLIC_STORE_PICKUP_HOURS || "Senin–Minggu, 09.00–20.00 WIB";
+  const biz = getBusinessIdentity();
+  const hasAddress = isConfiguredBusinessValue(biz.address);
 
   return (
     <div className="container">
@@ -41,7 +39,10 @@ export default function TentangKamiPage() {
               <div>
                 <strong>Toko Fisik &amp; Store Pickup Rp 0</strong>
                 <p style={{ margin: "4px 0 0", fontSize: "0.86rem" }}>
-                  {storeAddress} · Jam operasional: {pickupHours}.
+                  {biz.pickupLocationName}
+                  {hasAddress ? ` · ${biz.address}` : ""}
+                  <br />
+                  Jam pickup: {biz.pickupHours}
                 </p>
               </div>
             </div>
