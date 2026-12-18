@@ -14,7 +14,7 @@
 - Error: `FILE_REQUIRED`, `INVALID_IMAGE_CONTENT`, `IMAGE_TOO_LARGE`, `VALIDATION_ERROR`, `PAYLOAD_TOO_LARGE`, `INVALID_MULTIPART`, `UPLOAD_ERROR`.
 
 ## Aset statis & konfigurasi
-- Next config: `images.unoptimized: true`; `remotePatterns` hanya local BOS 127.0.0.1/localhost:3000 `/storefront-assets/**`. Wildcard `https://**` dihapus; semua gambar storefront masih `<img>` biasa sehingga optimasi Next Image belum diaktifkan.
+- Next config: `images.unoptimized: true`; `remotePatterns` hanya local BOS 127.0.0.1/localhost:3000 `/storefront-assets/**`. Logo lokal header/footer memakai `next/image`; gambar produk/banner dinamis BOS tetap `<img>` dengan `width`/`height`/`sizes`/`loading="lazy"` (hero LCP `eager` + `fetchPriority="high"`).
 - Fallback hero: `public/banners/hero-skincare.webp` (±18 KB, dari JPG ±452 KB) dan `public/banners/hero-bundle.webp` (±21 KB, dari JPG ±444 KB). File JPG lama dipertahankan sementara untuk URL lama di data BOS, tetapi default UI memakai WebP.
 - Logo brand PNG 60–96 KB, ikon 192/512, favicon, produk SVG kecil.
 - Gambar below-the-fold wajib `loading="lazy"` (OPS).

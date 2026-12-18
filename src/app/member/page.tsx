@@ -3,6 +3,8 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle,
+  ClockCountdown,
+  Coin,
   Gift,
   Sparkle,
   Storefront,
@@ -56,6 +58,9 @@ export default function MemberSubscriptionPage() {
               </a>
               <Link href="/daftar" className="btn btn-outline">
                 <span>Buat akun gratis dulu</span>
+              </Link>
+              <Link href="/mitra-referral" className="btn btn-outline">
+                <span>Panel Mitra Referral</span>
               </Link>
             </div>
           </div>
@@ -129,6 +134,51 @@ export default function MemberSubscriptionPage() {
                 untuk ditukar potongan belanja berikutnya.
               </p>
             </article>
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="loyalty-heading">
+          <div className="section-header">
+            <h2 id="loyalty-heading" className="section-title">
+              Status Poin &amp; Tier Netti Club
+            </h2>
+          </div>
+          <div className="panel loyalty-availability-panel" role="status" aria-live="polite">
+            <div className="loyalty-availability-head">
+              <span className="cms-eyebrow">
+                <Coin size={14} weight="duotone" />
+                <span>Loyalty · Netti BOS</span>
+              </span>
+              <h3>Saldo poin &amp; tier belum tersedia di website</h3>
+              <p className="footer-muted">
+                Website belum terhubung ke endpoint loyalitas BOS. Kami tidak menampilkan angka poin,
+                tier, atau status langganan yang belum terverifikasi agar tidak ada data fiktif.
+              </p>
+            </div>
+            <div className="loyalty-availability-grid">
+              <div className="loyalty-availability-item">
+                <span>Saldo poin</span>
+                <strong style={{ fontVariantNumeric: "tabular-nums" }}>—</strong>
+                <span>Menunggu endpoint BOS</span>
+              </div>
+              <div className="loyalty-availability-item">
+                <span>Tier member</span>
+                <strong style={{ fontVariantNumeric: "tabular-nums" }}>—</strong>
+                <span>Menunggu endpoint BOS</span>
+              </div>
+              <div className="loyalty-availability-item">
+                <span>Status langganan</span>
+                <strong style={{ fontVariantNumeric: "tabular-nums" }}>—</strong>
+                <span>Menunggu endpoint BOS</span>
+              </div>
+            </div>
+            <p className="loyalty-contract-note">
+              <ClockCountdown size={15} weight="bold" />
+              <span>
+                Penukaran poin di checkout belum diaktifkan sampai BOS menyediakan validasi saldo dan
+                aturan penukaran.
+              </span>
+            </p>
           </div>
         </section>
 

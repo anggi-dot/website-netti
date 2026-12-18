@@ -198,6 +198,7 @@ export function HeroBentoSection({
                   height={560}
                   loading="eager"
                   fetchPriority={safeIndex === 0 ? "high" : "auto"}
+                  sizes="(max-width: 767px) 100vw, 900px"
                   decoding="sync"
                   className="hero-bg-photo"
                 />
@@ -293,6 +294,7 @@ export function HeroBentoSection({
                       height={220}
                       loading="lazy"
                       decoding="async"
+                      sizes="(max-width: 767px) 45vw, 320px"
                     />
                   </picture>
                 </div>

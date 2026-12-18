@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, CaretDown, Sparkle } from "./icons/StoreIcons";
 import { getBusinessIdentity, isConfiguredBusinessValue } from "@/lib/legal-config";
 import { CookieSettingsButton } from "./CookieSettingsButton";
@@ -81,6 +82,7 @@ export function StoreFooter() {
               <Link href="/legal/refund-policy">Pengiriman &amp; retur</Link>
               <Link href="/daftar">Daftar akun gratis</Link>
               <Link href="/member">Member bulanan</Link>
+              <Link href="/mitra-referral">Mitra referral</Link>
               <Link href="/lacak">Lacak pesanan</Link>
             </nav>
           </div>
@@ -185,13 +187,13 @@ export function StoreFooter() {
               <QuickQrGraphic />
             </a>
             <div className="footer-qr-copy">
-              <img
+              <Image
                 src="/brand/netti-logo-rect.png"
                 alt={biz.brandName}
                 width={697}
                 height={362}
                 loading="lazy"
-                decoding="async"
+                sizes="150px"
                 className="footer-brand-logo"
               />
               <strong className="footer-qr-title">Belanja Cepat &amp; Member Bulanan</strong>

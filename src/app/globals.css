@@ -6006,3 +6006,189 @@ select:focus-visible {
     gap: 4px;
   }
 }
+
+/* ==========================================================================
+   Phase 7: Referral partner panel, loyalty availability, admin sync status
+   ========================================================================== */
+
+.referral-partner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.referral-generator-panel,
+.referral-status-panel {
+  min-width: 0;
+}
+
+.referral-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.referral-link-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+.referral-copy-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.referral-contract-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--netti-border);
+  border-radius: 12px;
+  background: var(--netti-bg-warm);
+  color: var(--netti-text-body);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.referral-contract-note p {
+  margin: 6px 0 0;
+}
+
+.referral-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--netti-rose-dark);
+  font-weight: 700;
+}
+
+.referral-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.referral-metric-card {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--netti-border);
+  border-radius: 12px;
+  background: var(--netti-bg-warm);
+}
+
+.referral-metric-label,
+.referral-metric-note {
+  font-size: 0.78rem;
+  color: var(--netti-text-muted);
+}
+
+.referral-metric-value {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--netti-text);
+}
+
+.loyalty-availability-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.loyalty-availability-head h3 {
+  margin: 6px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+.loyalty-availability-head p {
+  margin: 6px 0 0;
+}
+
+.loyalty-availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.loyalty-availability-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--netti-border);
+  border-radius: 12px;
+  background: var(--netti-bg-warm);
+  font-size: 0.78rem;
+  color: var(--netti-text-muted);
+}
+
+.loyalty-availability-item strong {
+  font-size: 1.1rem;
+  color: var(--netti-text);
+}
+
+.loyalty-contract-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--netti-text-muted);
+}
+
+.cms-sync-status {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--netti-border);
+  border-radius: 999px;
+  background: var(--netti-bg-warm);
+  color: var(--netti-text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.cms-sync-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cms-sync-status.is-ok {
+  color: #065F46;
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+}
+
+.cms-sync-status.is-syncing {
+  color: #9D174D;
+  background: #FDF2F8;
+  border-color: #FBCFE8;
+}
+
+.cms-sync-status.is-error {
+  color: #92400E;
+  background: #FFFBEB;
+  border-color: #FDE68A;
+}
+
+@media (max-width: 767px) {
+  .referral-partner-layout,
+  .referral-metric-grid,
+  .loyalty-availability-grid {
+    grid-template-columns: 1fr;
+  }
+}

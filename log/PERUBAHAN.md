@@ -5,6 +5,64 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 7: Panel Mitra Referral, Fondasi Loyalty & Status Sinkronisasi CMS
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `feat/fase-7-referral-loyalty-cms` (dari `perf/fase-6-images-and-cleanup` commit `876e333`; belum di-commit/di-push)
+
+**Diubah:**
+- `src/lib/referral-links.ts` (baru) + `src/lib/referral-links.test.ts` (baru) — sanitasi alias `^[a-z0-9_-]{3,32}$` (NFKC/lowercase, buang karakter non-aman, tolak panjang >32), generator `https://netti.id/?ref=<alias>`, anti-XSS.
+- `src/components/ReferralCapture.tsx` — memakai `sanitizeReferralQueryParam` untuk `?ref=`.
+- `src/components/ReferralPartnerPanel.tsx` (baru) + `src/app/mitra-referral/page.tsx` (baru) — input alias, tautan otomatis, tombol salin ≥44px dengan clipboard + toast `sonner`, unavailable state jujur untuk klik/konversi/saldo komisi.
+- `src/app/member/page.tsx` — tombol/tautan ke `/mitra-referral` dan panel *Status Poin & Tier Netti Club* dengan unavailable state (`—` / "Menunggu endpoint BOS"), `tabular-nums`.
+- `src/components/StoreFooter.tsx` — tautan "Mitra referral".
+- `src/components/admin/BannerCmsClient.tsx` — indikator status query BOS (tersinkron/menyinkronkan/gagal) `role=status`.
+- `src/components/admin/WebsiteStudioClient.tsx` — indikator config lokal terisolasi (tidak memakai koneksi BOS) + status saat menyimpan; auth fail-closed tidak diubah.
+- `src/app/globals.css` — style panel referral, loyalty availability, dan badge sinkronisasi CMS.
+- `e2e/storefront.spec.ts` — test baru 390×844 & 1440×900: generator tautan referral, tombol salin ≥44px, unavailable state, dan panel loyalty `/member`.
+- Dokumen: `API_CONTRACTS.md` (§6 kontrak BOS yang menunggu: loyalty & referral), `AFFILIATE_REFERRAL_WALLET.md`, `LOYALTY_POINTS_AND_TIERS.md`, `ADMIN_CMS_ROLES.md`, `TESTING.md`, `CICD.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi nyata:**
+- `npm run design:lint` → 0 errors, 8 warnings orphaned-tokens.
+- `npm run lint` → exit 0, 0 warning.
+- `npm run typecheck` → exit 0.
+- `npx vitest run --pool=threads` → 14 files, 73 tests passed.
+- `npm run build` → sukses (Next.js 16.5.1, 33 halaman; rute `/mitra-referral` tersedia).
+- `npm run test:e2e` → 8 passed (48.1s) — 4 skenario × mobile-390 & desktop-1440.
+- `e2e/mock-bos-server.mjs` tidak memerlukan endpoint baru karena panel referral/loyalty memakai unavailable state yang belum memanggil BOS; kontrak endpoint BOS yang dibutuhkan tercatat di `API_CONTRACTS.md`.
+
+**Status:** Selesai Fase 7; menunggu review akhir. **Belum di-commit dan belum di-push.**
+
+---
+
+## 2026-12-19 — Fase 6: Performa Gambar, Copy Promo, .env.example & Drift Dokumen
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `perf/fase-6-images-and-cleanup` (dari `main` yang sudah memuat Fase 5; belum di-push)
+
+**Diubah:**
+- `src/app/wishlist/page.tsx` — copy `.wishlist-register-nudge` tidak lagi menjanjikan voucher belanja pertama; menyebut info promo resmi dari Baby Shop by Netti.
+- `src/components/StoreHeader.tsx` — copy greeting akun diselaraskan; logo lokal (checkout, compact, utama, nav drawer) memakai `next/image` dengan `width`/`height`/`sizes`/`loading` yang sesuai.
+- `src/components/StoreFooter.tsx` — logo lokal memakai `next/image`.
+- `src/components/HeroBentoSection.tsx`, `ProductCard.tsx`, `ProductDetailClient.tsx`, `BrandCard.tsx`, `src/app/keranjang/page.tsx`, `src/components/CartDrawer.tsx` — `sizes` konsisten; dimensi eksplisit, lazy-loading gambar di bawah fold, hero LCP tetap `eager` + `fetchPriority="high"`; thumbnail keranjang/detail memiliki `decoding="async"`.
+- `.env.example` — variabel server & publik yang hilang ditambahkan (timeout BOS, admin secret, rate limit/Upstash, proxy, error tracking, identitas/legal toko, harga member) tanpa nilai rahasia.
+- `playwright.config.ts` — timeout test dinaikkan 60 detik untuk mengantisipasi cold start CI.
+- Dokumen: `ENVIRONMENT_MATRIX.md`, `LAYOUT_AND_SECTION_BUILDER.md`, `STOREFRONT_UX_AND_LOADING.md`, `DEBUG_PLAYBOOK.md`, `PERFORMANCE_BUDGET.md`, `MEDIA_ASSET_OPTIMIZATION.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npm run typecheck` → exit 0.
+- `npx vitest run --pool=threads` → 13 files, 69 tests passed.
+- `npm run build` → sukses (Next.js 16.5.1, 32 halaman, tanpa warning Turbopack).
+- `npm run test:e2e` → 6 passed (24.2s) setelah rerun; run pertama cold-start mobile timeout, timeout dinaikkan ke 60 detik.
+- Audit chunk static: 36 chunk / ±1.355 KB total; CSS utama ±96 KB; belum ada pengukuran Lighthouse/bundle analyzer.
+
+**Status:** Selesai Fase 6; commit lokal sebelum Fase 7.
+
+---
+
 ## 2026-12-19 — Fase 5: DESIGN.md, WCAG Lint & Cleanup Upload Banner Yatim
 
 **Oleh:** Agen (sesuai persetujuan pengguna)

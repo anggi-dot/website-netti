@@ -55,6 +55,7 @@ const SwipeableCartItem = React.memo(function SwipeableCartItem({
               height={64}
               loading="lazy"
               decoding="async"
+              sizes="64px"
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (

@@ -30,6 +30,7 @@ export const BrandCard = React.memo(function BrandCard({
             width={112}
             height={56}
             className="brand-card-logo"
+            sizes="(max-width: 767px) 28vw, 112px"
             loading="lazy"
             decoding="async"
             onError={() => setLogoFailed(true)}
@@ -41,6 +42,7 @@ export const BrandCard = React.memo(function BrandCard({
             width={112}
             height={68}
             className="brand-card-photo"
+            sizes="(max-width: 767px) 28vw, 112px"
             loading="lazy"
             decoding="async"
             onError={() => setPhotoFailed(true)}

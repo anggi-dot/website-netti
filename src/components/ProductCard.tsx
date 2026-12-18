@@ -84,6 +84,7 @@ export const ProductCard = React.memo(function ProductCard({
               width={400}
               height={400}
               className="product-thumb"
+              sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 300px"
               loading={priorityImage ? "eager" : "lazy"}
               fetchPriority={priorityImage ? "high" : undefined}
               decoding="async"

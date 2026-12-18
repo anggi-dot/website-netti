@@ -9,7 +9,7 @@
 - Otorisasi: `verifyAdminRequest()` menerima cookie sesi **atau** header `x-admin-secret` / `Authorization: Bearer <secret>` (untuk otomasi).
 - Fail-closed: tanpa `WEBSITE_ADMIN_API_SECRET`, akses admin ditolak di semua environment (termasuk development); login admin mengembalikan 503 `AUTH_NOT_CONFIGURED`.
 - Redirect login divalidasi anti open-redirect (`resolveSafeRedirectTarget`).
-
+- Indikator sinkronisasi: `BannerCmsClient` menampilkan status query BOS (tersinkron/menyinkronkan/gagal) dan `WebsiteStudioClient` menampilkan status config lokal terisolasi (tidak memakai koneksi BOS); keduanya tetap tunduk pada auth fail-closed.
 ## Halaman & API admin
 - `/admin/login`, `/admin/website/studio`, `/admin/website/banners`.
 - API: `/api/admin/auth/session`, `/api/admin/website/studio` (GET/PUT), `/api/admin/website/banners` (GET/POST), `/api/admin/website/banners/[id]` (GET/PATCH/DELETE), `/api/admin/website/banners/upload` (POST).

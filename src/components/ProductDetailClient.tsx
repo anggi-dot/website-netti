@@ -139,6 +139,8 @@ export function ProductDetailClient({ product }: { product: StorefrontProductDet
                     width={68}
                     height={68}
                     loading="lazy"
+                    decoding="async"
+                    sizes="68px"
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 </button>

@@ -82,7 +82,12 @@ export function BannerCmsClient({
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
 
-  const { data: banners = initialBanners, isLoading } = useQuery<WebsiteBannerDto[]>({
+  const {
+    data: banners = initialBanners,
+    isLoading,
+    isError,
+    isFetching,
+  } = useQuery<WebsiteBannerDto[]>({
     queryKey: QUERY_KEY,
     initialData: initialBanners,
     queryFn: async () => {
@@ -94,6 +99,13 @@ export function BannerCmsClient({
       return json.banners ?? [];
     },
   });
+
+  const syncState = isError ? "error" : isFetching ? "syncing" : "ok";
+  const syncText = isError
+    ? "Gagal sinkron dengan BOS — periksa koneksi atau sesi admin"
+    : isFetching
+      ? "Menyinkronkan dengan BOS..."
+      : "Tersinkron dengan BOS";
 
   const form = useForm<WebsiteBannerFormValues>({
     resolver: zodResolver(websiteBannerFormSchema),
@@ -359,6 +371,14 @@ export function BannerCmsClient({
           <p className="footer-muted">
             Unggah gambar otomatis dikompres Sharp ke <code>.webp</code>, validasi Zod, dan pratinjau langsung sebelum tayang.
           </p>
+          <div
+            className={`cms-sync-status ${syncState === "error" ? "is-error" : syncState === "syncing" ? "is-syncing" : "is-ok"}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="cms-sync-dot" aria-hidden="true" />
+            <span>{syncText}</span>
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

@@ -23,10 +23,10 @@
 - Studio gagal simpan → `VALIDATION_ERROR` dari Zod (URL CTA harus internal, section 1–24).
 
 ## 4. Typecheck & test
-- 3 error saat ini:
-  1. `src/app/api/admin/website/studio/route.ts:59` — `captureServerError("admin_studio_put", err)` harus satu objek `{ area: "admin_studio_put", err, ... }` (cek signature `error-tracker.ts`).
-  2. `src/lib/studio-store.test.ts` — `DEFAULT_STUDIO_CONFIG` tidak ada.
-  3. `welcomeCtaUrl` → `welcomeModalCtaUrl`.
+- Baseline sudah hijau per Fase 4/5: `npm run design:lint`, `npm run lint`, `npm run typecheck`, `npx vitest run --pool=threads` (13 file/69 test), `npm run build`, `npm run test:e2e` (6 test).
+- Error tsc baru → baca pesan `tsc --noEmit`; pastikan `captureServerError` memakai satu objek `{ area, error, ... }`. Test studio memakai `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP` dan `welcomeModalCtaUrl`.
+- `npm run test:e2e` gagal start → pastikan `npm run build` sudah dijalankan, port 3001/3100 bebas, dan mock BOS lokal (`e2e/mock-bos-server.mjs`) berjalan.
+- Cleanup banner yatim best-effort (`src/lib/banner-asset-cleanup.ts`); jika BOS list gagal setelah mutasi, file upload dibiarkan untuk cleanup berikutnya (aksi admin tetap sukses).
 - Vitest `spawn EPERM` → tambah `--pool=threads --no-file-parallelism`.
 
 ## 5. Lingkungan Windows/sandbox
