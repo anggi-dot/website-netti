@@ -71,19 +71,12 @@ export async function POST(request: NextRequest) {
 
   const configuredSecret = process.env.WEBSITE_ADMIN_API_SECRET?.trim() ?? "";
   if (!configuredSecret) {
-    if (process.env.NODE_ENV === "production") {
-      return NextResponse.json(
-        {
-          code: "AUTH_NOT_CONFIGURED",
-          message: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi di produksi.",
-        },
-        { status: 503 },
-      );
-    }
-    // Local dev convenience when secret is unset
     return NextResponse.json(
-      { ok: true, redirectTo: redirectCheck.safeUrl },
-      { status: 200, headers: { "Cache-Control": "no-store" } },
+      {
+        code: "AUTH_NOT_CONFIGURED",
+        message: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi untuk login admin.",
+      },
+      { status: 503 },
     );
   }
 

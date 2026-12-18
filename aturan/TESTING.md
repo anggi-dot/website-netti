@@ -1,10 +1,11 @@
 # TESTING — website_netti
 
-> Diperbarui: 2026-12-16.
+> Diperbarui: 2026-12-19.
 
 ## Framework
-- **Vitest 5.1.2**, test di `src/lib/*.test.ts` (6 file saat ini).
-- Tidak ada Playwright/Cypress terpasang; tidak ada test route/UI otomatis.
+- **Vitest 5.1.2**, test unit di `src/lib/*.test.ts` (12 file; alias `@` lewat `vitest.config.ts`; `include: ["src/**/*.test.ts"]` agar spec Playwright tidak ikut).
+- **Playwright 1.66.1** (`@playwright/test`) untuk E2E di `e2e/storefront.spec.ts`; proyek `mobile-390` (390×844) dan `desktop-1440` (1440×900). Mock BOS lokal `e2e/mock-bos-server.mjs` dan env dummy diatur di `playwright.config.ts` (tidak membaca `.env` asli).
+- `npm run test:e2e` menjalankan Playwright; `playwright.config.ts` menjalankan mock BOS port 3100 + `next start` port 3001 (butuh `npm run build` lebih dulu).
 
 ## File test & cakupan
 | File | Fokus |
@@ -14,26 +15,36 @@
 | `src/lib/compliance.test.ts` | Consent, legal/config |
 | `src/lib/reliability.test.ts` | Error tracker, redaksi, rate limit |
 | `src/lib/format.test.ts` | Format IDR, status order/berat |
-| `src/lib/studio-store.test.ts` | Skema studio (3 test gagal) + model stok |
+| `src/lib/studio-store.test.ts` | Skema studio (5 test) + model stok |
+| `src/lib/upload-security.test.ts` | Guard upload: Content-Length, ukuran file, MIME/konten, SVG/GIF, traversal, >25 MP, removeWhiteBg, preflight klien |
+| `src/lib/admin-auth-route.test.ts` | Login admin fail-closed tanpa secret |
+| `src/lib/legal-config.test.ts` | Lokasi pickup Playforia Lantai 2, alamat order, nilai placeholder |
+| `src/lib/voucher-display.test.ts` | Estimasi diskon dari data voucher BOS (free shipping/RP/persen), bukan kode hardcoded |
+| `src/lib/pickup-order-route.test.ts` | Payload order PICKUP Rp 0 + alamat Playforia; quote PICKUP vs INSTANT BOS |
+| `src/lib/catalog-cache.test.ts` | TTL + in-flight dedupe per filter katalog BOS |
+| `e2e/storefront.spec.ts` | Overflow 390/1440, header checkout, grid checkout, logo scroll GPU-only, MobileBottomNav, pickup Playforia + Rp 0, validasi voucher via API, sticky CTA vs bottom nav |
 
-## Status aktual (2026-12-16)
+## Status aktual (2026-12-19)
 ```text
-node node_modules/vitest/vitest.mjs run --pool=threads --no-file-parallelism
-Test Files  1 failed | 5 passed (6)
-Tests       3 failed | 33 passed (36)
+npm run lint                         # exit 0, 0 warning
+npm run typecheck                    # exit 0
+npx vitest run --pool=threads        # 12 files, 66 tests, semua lulus
+npm run build                        # sukses (Next.js 16.5.1, 32 halaman)
+npm run test:e2e                     # 6 passed (mobile-390 + desktop-1440)
 ```
-3 kegagalan di `studio-store.test.ts`:
-- impor `DEFAULT_STUDIO_CONFIG` yang tidak diekspor (tersedia `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP`);
-- field `welcomeCtaUrl` yang kini `welcomeModalCtaUrl`;
-- payload test tanpa `popupConfig` akibat perubahan skema.
-
-`tsc --noEmit` gagal 3 error (lihat `DEBUG_PLAYBOOK.md`). `npm run lint`/`build` belum dijalankan.
+Catatan:
+- 3 error baseline `studio route`/`studio-store.test.ts` sudah diperbaiki di Fase 4 (`captureServerError` satu objek; test memakai `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP` dan `welcomeModalCtaUrl`).
+- E2E memakai mock BOS lokal sehingga deterministik; belum menggantikan uji manual dengan BOS/Midtrans produksi di `RELEASE_CHECKLIST.md`.
+- `npm run build` berhasil di Windows lokal; CI GitHub Actions belum dieksekusi dari mesin ini.
 
 ## Cara menjalankan
 ```bash
 npm test
 # Jika pool forks diblokir sandbox (spawn EPERM):
 node node_modules/vitest/vitest.mjs run --pool=threads --no-file-parallelism
+
+npm run test:e2e
+# Browser Playwright (sekali): npx playwright install chromium
 ```
 
 ## Aturan menulis test
@@ -41,4 +52,4 @@ node node_modules/vitest/vitest.mjs run --pool=threads --no-file-parallelism
 2. Jangan memanggil BOS/Midtrans nyata; gunakan mock/fetch stub.
 3. Setiap bug yang diperbaiki wajib punya test regresi.
 4. Perbarui `studio-store.test.ts` agar mengikuti ekspor & field aktual — jangan menambah alias hanya untuk test bila API sengaja berubah.
-5. Tambahkan skenario E2E manual (checkout → simulate PAID/EXPIRED → lacak) di `RELEASE_CHECKLIST.md` sampai tooling E2E ada.
+5. Skenario E2E dengan BOS asli (checkout → simulate PAID/EXPIRED → lacak, admin CMS) tetap ada di `RELEASE_CHECKLIST.md`; suite Playwright saat ini memakai mock BOS.

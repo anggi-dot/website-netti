@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { StoreIcons } from "./icons/StoreIcons";
 import { useCart } from "./CartContext";
-import { FreeShippingProgress } from "./FreeShippingProgress";
 import { AnimatedEmptyState } from "./AnimatedEmptyState";
 import { formatIdr, formatWeight } from "@/lib/format";
 import type { CartItem } from "@/lib/types";
@@ -101,12 +100,22 @@ const SwipeableCartItem = React.memo(function SwipeableCartItem({
               <button
                 type="button"
                 onClick={() => onUpdateQty(item.skuCode, item.qty - 1)}
-                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4 }}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  minWidth: 44,
+                  minHeight: 44,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
                 aria-label="Kurangi"
               >
                 <StoreIcons.Minus size={14} weight="bold" />
               </button>
               <span
+                className="cart-qty-value"
                 style={{
                   fontSize: "0.8rem",
                   fontWeight: 700,
@@ -121,7 +130,16 @@ const SwipeableCartItem = React.memo(function SwipeableCartItem({
                 type="button"
                 onClick={() => onUpdateQty(item.skuCode, item.qty + 1)}
                 disabled={item.maxQty > 0 && item.qty >= item.maxQty}
-                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4 }}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  minWidth: 44,
+                  minHeight: 44,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
                 aria-label="Tambah"
               >
                 <StoreIcons.Plus size={14} weight="bold" />
@@ -136,6 +154,11 @@ const SwipeableCartItem = React.memo(function SwipeableCartItem({
                 color: "var(--netti-text-muted)",
                 cursor: "pointer",
                 padding: 4,
+                minWidth: 44,
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
               aria-label={`Hapus ${item.name}`}
             >
@@ -204,8 +227,8 @@ export function CartDrawer() {
                 style={{
                   border: "none",
                   background: "var(--netti-primary-subtle)",
-                  width: 32,
-                  height: 32,
+                  width: 44,
+                  height: 44,
                   borderRadius: "50%",
                   cursor: "pointer",
                   display: "inline-flex",
@@ -236,7 +259,6 @@ export function CartDrawer() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                   >
-                    <FreeShippingProgress subtotal={subtotal} />
                     <div className="swipe-cart-hint">
                       <span>Daftar Produk</span>
                       <span>Geser kiri pada item untuk hapus</span>

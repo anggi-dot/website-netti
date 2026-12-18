@@ -26,6 +26,11 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+# playwright
+playwright-report/
+test-results/
+blob-report/
 next-env.d.ts
 
 node_modules/

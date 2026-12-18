@@ -1,6 +1,6 @@
 # DEBUG PLAYBOOK — website_netti
 
-> Diperbarui: 2026-12-16. Panduan diagnosis cepat berdasarkan kode aktual.
+> Diperbarui: 2026-12-19. Panduan diagnosis cepat berdasarkan kode aktual.
 
 ## 1. Error koneksi BOS
 | Gejala | Penyebab umum | Tindakan |
@@ -17,9 +17,9 @@
 - Order ganda → pastikan `requestId` sama dipakai ulang dan `X-Idempotency-Key` diteruskan.
 
 ## 3. Admin/CMS
-- 401 `UNAUTHORIZED` → secret salah / cookie `netti_admin_session` kedaluwarsa (TTL 8 jam) / production tanpa `WEBSITE_ADMIN_API_SECRET` (fail-closed).
-- Login gagal 429 → rate limit `admin_auth` 8/60s.
-- Upload gagal → cek tipe gambar (JPG/PNG/WebP), maks 5 MB, Sharp `INVALID_IMAGE_CONTENT`, auth, rate limit `admin_write`.
+- 401 `UNAUTHORIZED` → secret salah / cookie `netti_admin_session` kedaluwarsa (TTL 8 jam) / `WEBSITE_ADMIN_API_SECRET` belum diset (fail-closed di semua mode).
+- Login gagal 429 → rate limit `admin_auth` 8/60s; 503 `AUTH_NOT_CONFIGURED` → `WEBSITE_ADMIN_API_SECRET` belum diset.
+- Upload gagal → cek tipe (JPG/PNG/WebP, tanpa SVG), maks 5 MB, `PAYLOAD_TOO_LARGE` (Content-Length/file), `INVALID_MULTIPART`, `INVALID_IMAGE_CONTENT`, `IMAGE_TOO_LARGE` (>25 MP), auth (secret wajib), rate limit `admin_write`.
 - Studio gagal simpan → `VALIDATION_ERROR` dari Zod (URL CTA harus internal, section 1–24).
 
 ## 4. Typecheck & test

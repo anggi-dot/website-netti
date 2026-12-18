@@ -67,7 +67,6 @@ export default function RegisterAccountPage() {
           "netti_customer_profile_v1",
           JSON.stringify({ name: name.trim() }),
         );
-        window.localStorage.setItem("netti_claimed_voucher_v1", "NETTIWEB10");
         window.dispatchEvent(new Event("netti:profile-updated"));
       } catch {
         // ignore storage errors
@@ -91,7 +90,7 @@ export default function RegisterAccountPage() {
             <h1 id="daftar-heading">Daftar Akun</h1>
             <p className="legal-lead">
               Buat akun gratis untuk melacak pesanan otomatis, menyimpan wishlist Bunda, dan
-              mendapatkan voucher sambutan untuk pesanan pertama.
+              menerima info promo resmi dari Baby Shop by Netti.
             </p>
           </div>
 
@@ -100,7 +99,7 @@ export default function RegisterAccountPage() {
             <div className="account-perks-bar" aria-label="Keuntungan membuat akun gratis">
               <div className="account-perk-item">
                 <StoreIcons.Bundle size={16} weight="duotone" color="var(--netti-primary)" />
-                <span>Voucher belanja pertama <strong>NETTIWEB10</strong></span>
+                <span>Info promo resmi dari Netti BOS (bila tersedia)</span>
               </div>
               <div className="account-perk-item">
                 <StoreIcons.Track size={16} weight="duotone" color="var(--netti-primary)" />
@@ -120,8 +119,7 @@ export default function RegisterAccountPage() {
                 <strong>Akun berhasil dibuat, Hello {name.trim()}!</strong>
               </div>
               <p style={{ margin: "0 0 8px", fontSize: "0.88rem" }}>
-                Voucher belanja pertama <code>NETTIWEB10</code> sudah otomatis disimpan untuk
-                checkout Bunda.
+                Akun Bunda sudah aktif. Promo resmi yang tersedia akan tampil di halaman Checkout.
               </p>
               <p style={{ margin: "0 0 14px", fontSize: "0.82rem", opacity: 0.85 }}>
                 ID Referensi Akun: <code>{result.userId}</code> · Versi Kebijakan:{" "}

@@ -5,7 +5,7 @@
 ## 1. Endpoint BFF storefront (`/api/storefront/*`)
 | Method & Path | Fungsi | Rate limit | Catatan |
 |---|---|---|---|
-| GET `/catalog` | Ambil katalog | — | Diteruskan ke BOS; cache |
+| GET `/catalog` | Ambil katalog | — | Diteruskan ke BOS; cache/dedupe per filter 15 detik di `bos-client` |
 | GET `/products/[code]` | Detail produk | — | DTO zero-HPP |
 | POST `/shipping/quote` | Tarif ongkir | `shipping_quote` 30/60s | Input divalidasi |
 | POST `/orders` | Buat pesanan | `checkout` 10/60s | Body maks 32 KB; schema ketat; idempoten |
@@ -37,7 +37,7 @@
 
 ## 5. Kontrak order (server-authoritative)
 `createOrderRequestSchema` (Zod, strict) **tidak menerima** harga, diskon, total, poin, atau komisi dari klien. Field yang diterima: `requestId` (8–80 alfanumerik/`_-`), `customer{name, whatsapp, address?, city?, postalCode?, notes?}`, `shipping{method: REGULAR|INSTANT|PICKUP, courierCode, serviceName, cost, destinationLatitude?, destinationLongitude?}`, `voucherCode?`, `referralAlias?`, `items[{skuCode, qty 1..99}]` (1–50 item), `legalConsent{termsAccepted:true, privacyAccepted:true, marketingOptIn?, policyVersion?}`.
-Validasi tambahan: alamat ≥5 karakter untuk kurir; PICKUP biaya wajib 0; WA Indonesia `^(?:\+?62|0)8\d{7,13}$`; kode pos 5 digit.
+Validasi tambahan: alamat ≥5 karakter untuk kurir; PICKUP biaya wajib 0; WA Indonesia `^(?:\+?62|0)8\d{7,13}$`; kode pos 5 digit. Untuk PICKUP, server menulis alamat dari `buildPickupOrderAddress()` (Playforia Lantai 2 + alamat env bila ada) dan mengabaikan alamat klien.
 
 ## 6. Rujukan
 `src/lib/checkout-schema.ts`, `src/lib/banner-schema.ts`, `src/lib/types.ts`, `ARCHITECTURE.md`, `src/app/api/**/route.ts`.

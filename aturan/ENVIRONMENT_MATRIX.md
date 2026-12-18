@@ -1,6 +1,6 @@
 # ENVIRONMENT MATRIX — website_netti
 
-> Diperbarui: 2026-12-16. Daftar variabel dari pemindaian `process.env` di `src`. `.env.example` belum lengkap — selaraskan bila menambah variabel.
+> Diperbarui: 2026-12-19. Daftar variabel dari pemindaian `process.env` di `src`. `.env.example` belum lengkap — selaraskan bila menambah variabel.
 
 ## Server-only
 | Variabel | Wajib? | Fungsi | Ada di .env.example? |
@@ -11,14 +11,14 @@
 | `NETTI_BOS_TIMEOUT_MS` | Tidak | Override timeout fetch (min 1000ms) | ❌ |
 | `MIDTRANS_MODE` | Sandbox E2E | `sandbox` mengaktifkan simulator | ✅ |
 | `MIDTRANS_SERVER_KEY` | Ya untuk pembayaran | Kunci server Midtrans (jangan di klien) | ✅ |
-| `WEBSITE_ADMIN_API_SECRET` | Ya saat admin aktif/production | Secret login admin & signing cookie | ❌ |
-| `REQUIRE_ADMIN_AUTH` | Tidak | `true` memaksa admin auth di non-production | ❌ |
+| `WEBSITE_ADMIN_API_SECRET` | Ya untuk admin (semua mode) | Secret login admin & signing cookie; fail-closed bila kosong | ❌ |
+| `REQUIRE_ADMIN_AUTH` | Tidak | Tidak lagi mengubah guard; admin selalu fail-closed tanpa secret | ❌ |
 | `UPSTASH_REDIS_REST_URL` | Tidak | Rate limit terdistribusi | ❌ |
 | `UPSTASH_REDIS_REST_TOKEN` | Tidak | Token Upstash | ❌ |
 | `TRUST_PROXY_HEADERS` | Tidak | `true` percaya header proxy (wajib di belakang proxy) | ❌ |
 | `TRUSTED_PROXY_HOPS` | Tidak | Jumlah hop proxy 1–5 (default 1) | ❌ |
 | `ERROR_TRACKING_WEBHOOK_URL` | Tidak | Webhook HTTPS error tracker (timeout 2s) | ❌ |
-| `NODE_ENV` | Runtime | Menentukan production (timeout, simulator, auth fail-closed) | — |
+| `NODE_ENV` | Runtime | Menentukan production (timeout, simulator, cookie Secure) | — |
 
 ## Publik (`NEXT_PUBLIC_`, aman diekspos)
 | Variabel | Fungsi |

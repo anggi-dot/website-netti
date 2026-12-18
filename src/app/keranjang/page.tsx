@@ -51,6 +51,10 @@ export default function KeranjangPage() {
                     <img
                       src={item.thumbnailUrl}
                       alt={item.name}
+                      width={76}
+                      height={76}
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   ) : null}
@@ -94,8 +98,8 @@ export default function KeranjangPage() {
                       type="button"
                       onClick={() => updateQty(item.skuCode, item.qty - 1)}
                       style={{
-                        width: 28,
-                        height: 28,
+                        width: 44,
+                        height: 44,
                         borderRadius: "50%",
                         border: "none",
                         background: "var(--netti-primary-subtle)",
@@ -108,7 +112,7 @@ export default function KeranjangPage() {
                     >
                       <Minus size={13} weight="bold" />
                     </button>
-                    <span style={{ minWidth: 20, textAlign: "center", fontWeight: 700 }}>
+                    <span className="cart-qty-value" style={{ minWidth: 24, textAlign: "center", fontWeight: 700 }}>
                       {item.qty}
                     </span>
                     <button
@@ -116,8 +120,8 @@ export default function KeranjangPage() {
                       onClick={() => updateQty(item.skuCode, item.qty + 1)}
                       disabled={item.maxQty > 0 && item.qty >= item.maxQty}
                       style={{
-                        width: 28,
-                        height: 28,
+                        width: 44,
+                        height: 44,
                         borderRadius: "50%",
                         border: "none",
                         background: "var(--netti-primary-subtle)",
@@ -143,7 +147,11 @@ export default function KeranjangPage() {
                       cursor: "pointer",
                       display: "inline-flex",
                       alignItems: "center",
+                      justifyContent: "center",
                       gap: 4,
+                      minHeight: 44,
+                      minWidth: 44,
+                      padding: "8px 4px",
                     }}
                   >
                     <Trash size={14} />

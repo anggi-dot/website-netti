@@ -1,46 +1,64 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_STUDIO_CONFIG,
+  DEFAULT_STUDIO_POPUP,
+  DEFAULT_STUDIO_SECTIONS,
   studioConfigSchema,
   type WebsiteStudioConfig,
 } from "./studio-store";
 
+const validConfig: WebsiteStudioConfig = {
+  layoutSections: DEFAULT_STUDIO_SECTIONS.map((section) => ({ ...section })),
+  popupConfig: { ...DEFAULT_STUDIO_POPUP },
+  updatedAt: "2026-12-19T00:00:00.000Z",
+};
+
 describe("Website Studio CMS isolated config schema", () => {
   it("accepts valid default configuration with all sections and popup settings", () => {
-    const parsed = studioConfigSchema.safeParse(DEFAULT_STUDIO_CONFIG);
+    const parsed = studioConfigSchema.safeParse(validConfig);
     expect(parsed.success).toBe(true);
     if (parsed.success) {
       expect(parsed.data.layoutSections.length).toBeGreaterThanOrEqual(4);
-      expect(parsed.data.popupConfig.welcomeCtaUrl).toBe("/daftar");
+      expect(parsed.data.popupConfig.welcomeModalCtaUrl).toBe("/daftar");
     }
   });
 
   it("rejects unsafe javascript: or data: CTA URLs to prevent XSS/open-redirect", () => {
     const malicious: WebsiteStudioConfig = {
-      ...DEFAULT_STUDIO_CONFIG,
+      ...validConfig,
       popupConfig: {
-        ...DEFAULT_STUDIO_CONFIG.popupConfig,
-        welcomeCtaUrl: "javascript:alert(1)",
+        ...validConfig.popupConfig,
+        welcomeModalCtaUrl: "javascript:alert(1)",
       },
     };
     const parsed = studioConfigSchema.safeParse(malicious);
     expect(parsed.success).toBe(false);
 
     const protocolRelative: WebsiteStudioConfig = {
-      ...DEFAULT_STUDIO_CONFIG,
+      ...validConfig,
       popupConfig: {
-        ...DEFAULT_STUDIO_CONFIG.popupConfig,
-        floatingCtaUrl: "//evil.example/steal",
+        ...validConfig.popupConfig,
+        welcomeModalCtaUrl: "//evil.example/steal",
       },
     };
     const parsedRel = studioConfigSchema.safeParse(protocolRelative);
     expect(parsedRel.success).toBe(false);
+
+    const protocolRelativeSection = {
+      ...validConfig,
+      layoutSections: [
+        {
+          ...DEFAULT_STUDIO_SECTIONS[0],
+          ctaUrl: "//evil.example/steal",
+        },
+      ],
+    };
+    expect(studioConfigSchema.safeParse(protocolRelativeSection).success).toBe(false);
   });
 
   it("strips unknown / prototype-pollution keys from untrusted payloads", () => {
     const payload = JSON.parse(
       JSON.stringify({
-        ...DEFAULT_STUDIO_CONFIG,
+        ...validConfig,
         __proto__: { polluted: true },
         constructor: { prototype: { polluted: true } },
         extraAdminFlag: true,
@@ -53,7 +71,7 @@ describe("Website Studio CMS isolated config schema", () => {
 
   it("enforces section limit and valid section types", () => {
     const invalidType = {
-      ...DEFAULT_STUDIO_CONFIG,
+      ...validConfig,
       layoutSections: [
         {
           id: "sec-bad",

@@ -10,7 +10,7 @@
   - tolak `VOUCHER_NOT_FOUND` atau `MIN_SPEND_NOT_MET` (kembalikan `remainingRp`);
   - kembalikan `{ valid, voucher } ` untuk tampilan.
 - Saat checkout, `voucherCode` dikirim ke BOS; **BOS menghitung diskon final**. Klien tidak pernah mengirim nominal diskon.
-- UI: `PromoBar`, `FloatingPromoWidgets`, `PromoCountdown`, input voucher di keranjang/checkout; progress gratis ongkir (`FreeShippingProgress`) mengacu target Rp 150.000 (per `DESIGN.md`).
+- UI: `PromoBar`, `PromoCountdown`, input voucher checkout yang memanggil `POST /api/storefront/voucher/validate` (debounce, abort, status valid/invalid). Estimasi potongan di checkout dihitung dari data voucher BOS yang tervalidasi (`src/lib/voucher-display.ts`); final tetap di BOS. `FreeShippingProgress` hanya tampil untuk voucher `FREE_SHIPPING` tervalidasi dengan threshold/cap/kode dari BOS. Tidak ada kode voucher (mis. `GRATISONGKIR`/`NETTIWEB10`) hardcoded di komponen promo atau default Studio; copy memakai "subsidi ongkir" (bukan "Gratis Ongkir" penuh) karena dibatasi `maxSubsidyCapRp`.
 
 ## Promo & flash sale
 - Slot `FLASH_SALE_STRIP` pada Banner CMS; hitung mundur dari `endDate` banner (bukan angka fiktif).

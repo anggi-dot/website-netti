@@ -21,11 +21,11 @@
 - `src/app/error.tsx`, `src/app/global-error.tsx` — error boundary.
 - `StoreMotionProvider` + `motion/react`; `MotionConfig reducedMotion="user"`.
 - Animasi hanya `transform`/`opacity`; durasi mengikuti `STYLE.md`.
-- `BrandSplashLoader` untuk splash brand.
+- Overlay `BrandSplashLoader` 820ms dihapus; hanya `NettiWordmarkLoader` yang tersisa untuk fallback route `loading.tsx`.
 
 ## Komponen UX kunci
 - `StoreHeader`, `MobileBottomNav`, `CartDrawer` (lazy via `LazyCartDrawer`), `FreeShippingProgress`, `QuantityStepper`, `HoldToConfirmButton`.
-- `HeroBentoSection`, `HeroCarousel`, `PromoBannerSlots`, `FlashSaleStripBanner`/`TripleRowBanners`/`BottomCommunityBanner`, `PromoCountdown`, `LiveShoppingBanner`.
+- `HeroBentoSection`, `PromoBannerSlots`, `FlashSaleStripBanner`/`TripleRowBanners`/`BottomCommunityBanner`, `PromoCountdown`, `LiveShoppingBanner`. (`HeroCarousel` mati dihapus.)
 - `ConsentBanner` + `CookieSettingsButton`, `ReferralCapture`, `FloatingPromoWidgets`, `WishlistContext`, `CartContext`.
 - `ProductCard`, `CatalogFilterShell`, `ProductDetailClient`, `AnimatedEmptyState`.
 

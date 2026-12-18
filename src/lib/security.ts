@@ -213,7 +213,7 @@ export function sanitizeHref(
  */
 export function sanitizeImageUrl(
   raw: string | null | undefined,
-  fallback = "/banners/hero-skincare.jpg",
+  fallback = "/banners/hero-skincare.webp",
 ): string {
   if (!raw || typeof raw !== "string") return fallback;
   const trimmed = raw.trim();
@@ -236,8 +236,7 @@ export function sanitizeImageUrl(
 }
 
 /**
- * Constant-time check for optional admin API bearer/header secret.
- * In production, WEBSITE_ADMIN_API_SECRET should be configured; if set, every write requires it.
+ * Fail-closed admin API bearer/header secret check. WEBSITE_ADMIN_API_SECRET must be configured in every environment.
  */
 export function verifyOptionalAdminSecret(request: Request): {
   authorized: boolean;
@@ -245,14 +244,10 @@ export function verifyOptionalAdminSecret(request: Request): {
 } {
   const configuredSecret = process.env.WEBSITE_ADMIN_API_SECRET?.trim() ?? "";
   if (!configuredSecret) {
-    // Allow local dev/UAT seamlessly when WEBSITE_ADMIN_API_SECRET is not set
-    if (process.env.NODE_ENV === "production") {
-      return {
-        authorized: false,
-        reason: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi di mode produksi.",
-      };
-    }
-    return { authorized: true };
+    return {
+      authorized: false,
+      reason: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi untuk mengakses area admin.",
+    };
   }
 
   const headerKey = request.headers.get("x-admin-secret")?.trim() ?? "";

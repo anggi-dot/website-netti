@@ -175,10 +175,25 @@ export const websiteBannerPatchSchema = z
 
 export type WebsiteBannerFormValues = z.infer<typeof websiteBannerFormSchema>;
 
+export const ALLOWED_BANNER_UPLOAD_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
+
+export const MAX_BANNER_UPLOAD_BYTES = 5 * 1024 * 1024;
+// Give multipart boundaries/fields a small, explicit allowance above the 5 MB file cap.
+export const MAX_BANNER_UPLOAD_REQUEST_BYTES = MAX_BANNER_UPLOAD_BYTES + 512 * 1024;
+export const MAX_BANNER_UPLOAD_PIXELS = 25_000_000;
+
 export const bannerUploadMetaSchema = z.object({
   variant: z.enum(["desktop", "mobile"]),
-  mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-  sizeBytes: z.number().int().min(1, "File gambar kosong").max(5 * 1024 * 1024, "Ukuran maksimal 5 MB"),
+  mimeType: z.enum(ALLOWED_BANNER_UPLOAD_MIME_TYPES),
+  sizeBytes: z
+    .number()
+    .int()
+    .min(1, "File gambar kosong")
+    .max(MAX_BANNER_UPLOAD_BYTES, "Ukuran maksimal 5 MB"),
 });
 
 export function isBannerInSchedule(banner: WebsiteBannerDto, now = new Date()): boolean {

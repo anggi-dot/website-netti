@@ -1,21 +1,21 @@
 # MEDIA ASSET OPTIMIZATION — website_netti
 
-> Status: ✅ Upload banner memakai Sharp; optimasi Next Image dimatikan. Diperbarui 2026-12-16.
+> Status: ✅ Upload banner memakai Sharp; optimasi Next Image dimatikan (`unoptimized: true`). Diperbarui 2026-12-19.
 
 ## Upload banner (`src/app/api/admin/website/banners/upload/route.ts`)
 - Auth admin (`verifyAdminRequest`) + rate limit `admin_write`.
 - Multipart `file`, `variant` (`desktop`/`mobile`), `removeWhiteBg` (`true`).
-- Meta divalidasi `bannerUploadMetaSchema` (format JPG/PNG/WebP, maks 5 MB).
+- Meta divalidasi `bannerUploadMetaSchema` (format JPG/PNG/WebP, maks 5 MB). `Content-Length` request > 5 MB + 512 KB overhead ditolak 413 sebelum `request.formData()`; parsing multipart gagal → 400 `INVALID_MULTIPART` tanpa stack trace.
 - Verifikasi isi asli via `sharp().metadata()` + batas `limitInputPixels: 25_000_000` (anti pixel bomb / MIME spoofing).
 - Proses: auto-rotate (EXIF), resize **fit inside** tanpa enlarging: desktop max **1600×760**, mobile max **900×600**; encode **WebP quality 86, effort 4**; strip metadata (default Sharp).
-- `removeWhiteBg=true`: `convertLogoToTransparentPng` → PNG transparan (nama `logo-<variant>-<timestamp>-<random>.png`).
+- `removeWhiteBg=true`: `convertLogoToTransparentPng` → PNG transparan (nama `logo-<variant>-<timestamp>-<random>.png`); input dibatasi 25 MP, output maks 1600×760 (desktop) / 900×600 (mobile) dan ≤2 MB (resize + kompresi/palette fallback).
 - Nama file acak: `banner-<variant>-<timestamp>-<6 byte hex>.webp` disimpan di `public/banners/uploads/`.
 - Respons: `{ url, width, height, sizeBytes, format }`.
-- Error: `FILE_REQUIRED`, `INVALID_IMAGE_CONTENT`, `VALIDATION_ERROR`, `UPLOAD_ERROR`.
+- Error: `FILE_REQUIRED`, `INVALID_IMAGE_CONTENT`, `IMAGE_TOO_LARGE`, `VALIDATION_ERROR`, `PAYLOAD_TOO_LARGE`, `INVALID_MULTIPART`, `UPLOAD_ERROR`.
 
 ## Aset statis & konfigurasi
-- Next config: `images.unoptimized: true`; `remotePatterns`: local BOS 127.0.0.1/localhost:3000 `/storefront-assets/**` + `https://**`. Pertimbangkan allowlist lebih sempit.
-- Fallback hero: `public/banners/hero-skincare.jpg` (±452 KB), `public/banners/hero-bundle.jpg` (±444 KB) — kandidat kompresi.
+- Next config: `images.unoptimized: true`; `remotePatterns` hanya local BOS 127.0.0.1/localhost:3000 `/storefront-assets/**`. Wildcard `https://**` dihapus; semua gambar storefront masih `<img>` biasa sehingga optimasi Next Image belum diaktifkan.
+- Fallback hero: `public/banners/hero-skincare.webp` (±18 KB, dari JPG ±452 KB) dan `public/banners/hero-bundle.webp` (±21 KB, dari JPG ±444 KB). File JPG lama dipertahankan sementara untuk URL lama di data BOS, tetapi default UI memakai WebP.
 - Logo brand PNG 60–96 KB, ikon 192/512, favicon, produk SVG kecil.
 - Gambar below-the-fold wajib `loading="lazy"` (OPS).
 - Font self-hosted; tanpa library CSS berat.

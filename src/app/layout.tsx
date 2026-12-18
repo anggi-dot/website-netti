@@ -11,10 +11,10 @@ import { ConsentProvider } from "@/components/ConsentBanner";
 import { WishlistProvider } from "@/components/WishlistContext";
 import { StoreIconProvider } from "@/components/icons/StoreIcons";
 import { StoreMotionProvider } from "@/components/StoreMotionProvider";
-import { BrandSplashLoader } from "@/components/BrandSplashLoader";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 
 export const metadata: Metadata = {
   title: "Baby Shop by Netti — Caring for Every Step",
@@ -45,7 +45,6 @@ export default function RootLayout({
                   <a href="#main-content" className="skip-to-content">
                     Langsung ke konten utama
                   </a>
-                  <BrandSplashLoader />
                   <Suspense fallback={null}>
                     <ReferralCapture />
                   </Suspense>
@@ -55,6 +54,7 @@ export default function RootLayout({
                       {children}
                     </main>
                     <StoreFooter />
+                    <MobileBottomNav />
                     <LazyCartDrawer />
                   </div>
                 </ConsentProvider>

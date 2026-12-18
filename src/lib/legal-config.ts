@@ -2,6 +2,8 @@ export const LEGAL_POLICY_VERSION = "2026-12-v1";
 
 export const LEGAL_POLICY_LAST_UPDATED = "14 Desember 2026";
 
+export const DEFAULT_PICKUP_LOCATION_NAME = "Playforia Lantai 2 (Baby Shop by Netti)";
+
 export type LegalPolicyType =
   | "PRIVACY_POLICY"
   | "TERMS"
@@ -23,7 +25,17 @@ export interface BusinessIdentity {
   storeHours: string;
   instantCutoff: string;
   pickupHours: string;
+  pickupLocationName: string;
   domain: string;
+}
+
+/**
+ * True only when a human-configured public value is present. Placeholders like
+ * "[Alamat ...]" or "Isi via NEXT_PUBLIC_..." must never be shown as real data.
+ */
+export function isConfiguredBusinessValue(value: string | null | undefined): boolean {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 && !trimmed.startsWith("[") && !trimmed.includes("NEXT_PUBLIC_");
 }
 
 function cleanPhoneForWa(raw: string): string {
@@ -64,6 +76,25 @@ export function getBusinessIdentity(): BusinessIdentity {
       process.env.NEXT_PUBLIC_STORE_INSTANT_CUTOFF || "Kirim Instan s/d 19.00 WIB",
     pickupHours:
       process.env.NEXT_PUBLIC_STORE_PICKUP_HOURS || "Setiap Hari, 09.00–20.00 WIB",
+    pickupLocationName: DEFAULT_PICKUP_LOCATION_NAME,
     domain: process.env.NEXT_PUBLIC_STORE_DOMAIN || "netti.id",
   };
+}
+
+export function getPickupServiceLabel(
+  biz: Pick<BusinessIdentity, "pickupLocationName"> = getBusinessIdentity(),
+): string {
+  const location = biz.pickupLocationName.trim() || DEFAULT_PICKUP_LOCATION_NAME;
+  return `Ambil di Toko — ${location}`;
+}
+
+export function buildPickupOrderAddress(
+  biz: Pick<BusinessIdentity, "pickupLocationName" | "address"> = getBusinessIdentity(),
+): string {
+  const location = biz.pickupLocationName.trim() || DEFAULT_PICKUP_LOCATION_NAME;
+  const streetAddress = isConfiguredBusinessValue(biz.address) ? biz.address.trim() : "";
+
+  return streetAddress
+    ? `Ambil di Toko (Store Pickup) — ${location}, ${streetAddress}`
+    : `Ambil di Toko (Store Pickup) — ${location}`;
 }

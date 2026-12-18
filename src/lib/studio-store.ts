@@ -37,7 +37,10 @@ export const studioSectionSchema = z.object({
     .trim()
     .max(200)
     .refine(
-      (v) => v === "" || v.startsWith("/") || /^https:\/\//i.test(v),
+      (v) =>
+        v === "" ||
+        (v.startsWith("/") && !v.startsWith("//")) ||
+        /^https:\/\//i.test(v),
       "URL harus path internal (/...) atau https://",
     )
     .optional()
@@ -53,24 +56,24 @@ export const studioSectionSchema = z.object({
 export const studioPopupSchema = z.object({
   floatingTabEnabled: z.boolean().default(true),
   floatingTabLabel: z.string().trim().min(1).max(40).default("Hemat di sini!"),
-  floatingTabTitle: z.string().trim().min(1).max(90).default("Promo & Voucher Aktif Bunda"),
+  floatingTabTitle: z.string().trim().min(1).max(90).default("Promo & Layanan Baby Shop by Netti"),
   floatingTabBody: z.string().trim().max(280).default(""),
   floatingTabVoucherCode: z
     .string()
     .trim()
     .max(32)
     .transform((s) => s.toUpperCase())
-    .default("GRATISONGKIR"),
+    .default(""),
   welcomeModalEnabled: z.boolean().default(true),
-  welcomeModalBadge: z.string().trim().max(60).default("Hi, ada promo untuk Bunda!"),
+  welcomeModalBadge: z.string().trim().max(60).default("Halo, Bunda!"),
   welcomeModalTitle: z
     .string()
     .trim()
     .min(1)
     .max(110)
-    .default("Voucher Belanja Pertama Khusus Akun Baru"),
+    .default("Selamat Datang di Baby Shop by Netti"),
   welcomeModalBody: z.string().trim().max(320).default(""),
-  welcomeModalCtaLabel: z.string().trim().min(1).max(60).default("Daftar akun & ambil voucher"),
+  welcomeModalCtaLabel: z.string().trim().min(1).max(60).default("Daftar akun gratis"),
   welcomeModalCtaUrl: z
     .string()
     .trim()
@@ -82,7 +85,7 @@ export const studioPopupSchema = z.object({
     .trim()
     .max(32)
     .transform((s) => s.toUpperCase())
-    .default("NETTIWEB10"),
+    .default(""),
 });
 
 export const studioConfigSchema = z.object({
@@ -185,18 +188,18 @@ export const DEFAULT_STUDIO_SECTIONS: WebsiteLayoutSection[] = [
 export const DEFAULT_STUDIO_POPUP: WebsitePopupConfig = {
   floatingTabEnabled: true,
   floatingTabLabel: "Hemat di sini!",
-  floatingTabTitle: "Promo & Voucher Aktif Bunda",
+  floatingTabTitle: "Promo & Layanan Baby Shop by Netti",
   floatingTabBody:
-    "Gunakan kode voucher resmi di bawah ini atau gabung Member Bulanan Netti Club untuk harga khusus di toko & online.",
-  floatingTabVoucherCode: "GRATISONGKIR",
+    "Voucher resmi yang sedang aktif dapat Bunda gunakan di halaman Checkout. Tidak ada kode promo yang ditampilkan sebelum tersedia dari Netti BOS.",
+  floatingTabVoucherCode: "",
   welcomeModalEnabled: true,
-  welcomeModalBadge: "Hi, ada promo untuk Bunda!",
-  welcomeModalTitle: "Voucher Belanja Pertama Khusus Akun Baru",
+  welcomeModalBadge: "Halo, Bunda!",
+  welcomeModalTitle: "Selamat Datang di Baby Shop by Netti",
   welcomeModalBody:
-    "Daftar akun gratis dalam 10 detik pakai No. WhatsApp untuk menyimpan wishlist, lacak pesanan otomatis, dan langsung pakai voucher NETTIWEB10.",
-  welcomeModalCtaLabel: "Daftar akun & ambil voucher",
+    "Daftar akun gratis untuk menyimpan wishlist, melacak pesanan, dan melihat promo resmi yang tersedia di halaman Checkout.",
+  welcomeModalCtaLabel: "Daftar akun gratis",
   welcomeModalCtaUrl: "/daftar",
-  welcomeModalVoucherCode: "NETTIWEB10",
+  welcomeModalVoucherCode: "",
 };
 
 const STUDIO_DATA_PATH = path.join(process.cwd(), "data", "website-studio-config.json");

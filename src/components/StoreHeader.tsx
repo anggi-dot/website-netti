@@ -452,6 +452,8 @@ export function StoreHeader() {
                   src="/brand/netti-logo-rect.png"
                   alt="Baby Shop by Netti — Caring for Every Step"
                   className="brand-logo brand-logo-rect"
+                  width={697}
+                  height={362}
                 />
               </Link>
               <span className="header-mode-divider" aria-hidden="true" />
@@ -492,6 +494,8 @@ export function StoreHeader() {
                 <img
                   src="/brand/netti-logo-rect.png"
                   alt="Baby Shop by Netti"
+                  width={697}
+                  height={362}
                   className="brand-logo brand-logo-rect is-compact"
                 />
               </Link>
@@ -545,6 +549,8 @@ export function StoreHeader() {
               <img
                 src="/brand/netti-logo-rect.png"
                 alt="Baby Shop by Netti — Caring for Every Step"
+                width={697}
+                height={362}
                 className="brand-logo brand-logo-rect"
               />
             </Link>
@@ -653,6 +659,10 @@ export function StoreHeader() {
                   <img
                     src="/brand/netti-logo-rect.png"
                     alt="Baby Shop by Netti"
+                    width={697}
+                    height={362}
+                    loading="lazy"
+                    decoding="async"
                     className="nav-drawer-logo"
                   />
                 </Link>

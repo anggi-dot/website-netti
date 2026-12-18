@@ -31,8 +31,8 @@ export default function LegalRefundPolicyPage() {
           rincian yang ditampilkan sebelum pembayaran.
         </li>
         <li>
-          Pilihan <strong>Ambil di Toko (Store Pickup)</strong> selalu berbiaya{" "}
-          <strong>Rp 0</strong>.
+          Pilihan <strong>Ambil di Toko (Store Pickup) di {biz.pickupLocationName}</strong> selalu
+          berbiaya <strong>Rp 0</strong>.
         </li>
       </ul>
 

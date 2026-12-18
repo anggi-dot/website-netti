@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { StoreIcons } from "./icons/StoreIcons";
 import { sanitizeClientHref } from "@/lib/url-safe";
-import type { StorefrontBanner, StorefrontProductSummary, WebsiteBannerDto } from "@/lib/types";
+import type { StorefrontBanner, WebsiteBannerDto } from "@/lib/types";
 
 interface NormalizedSlide {
   id: string;
@@ -61,7 +61,6 @@ export function HeroBentoSection({
   sideTop?: WebsiteBannerDto | null;
   sideBottom?: WebsiteBannerDto | null;
   legacyBanners?: StorefrontBanner[];
-  featuredProducts?: StorefrontProductSummary[];
 }) {
   const slides: NormalizedSlide[] =
     heroSlides.length > 0
@@ -73,14 +72,14 @@ export function HeroBentoSection({
             b.subtitle ||
             "Produk ori pilihan Bunda, siap kirim langsung dari toko kami.",
           ctaLabel: b.ctaLabel || "Belanja sekarang",
-          imageUrlDesktop: b.imageUrlDesktop || "/banners/hero-skincare.jpg",
-          imageUrlMobile: b.imageUrlMobile || b.imageUrlDesktop || "/banners/hero-skincare.jpg",
+          imageUrlDesktop: b.imageUrlDesktop || "/banners/hero-skincare.webp",
+          imageUrlMobile: b.imageUrlMobile || b.imageUrlDesktop || "/banners/hero-skincare.webp",
           linkUrl: b.linkUrl || "/katalog",
           isExternal: b.linkType === "EXTERNAL" || /^https?:\/\//i.test(b.linkUrl),
         }))
       : legacyBanners.length > 0
         ? legacyBanners.map((b, idx) => {
-            const fallbackImg = idx % 2 === 0 ? "/banners/hero-skincare.jpg" : "/banners/hero-bundle.jpg";
+            const fallbackImg = idx % 2 === 0 ? "/banners/hero-skincare.webp" : "/banners/hero-bundle.webp";
             const img =
               b.imageUrl && !b.imageUrl.includes("netti-logo-stacked")
                 ? b.imageUrl
@@ -107,8 +106,8 @@ export function HeroBentoSection({
               subtitle:
                 "Caring for Every Step. Semua produk 100% original dan siap kirim langsung dari toko kami.",
               ctaLabel: "Belanja sekarang",
-              imageUrlDesktop: "/banners/hero-skincare.jpg",
-              imageUrlMobile: "/banners/hero-skincare.jpg",
+              imageUrlDesktop: "/banners/hero-skincare.webp",
+              imageUrlMobile: "/banners/hero-skincare.webp",
               linkUrl: "/katalog",
               isExternal: false,
             },
@@ -119,8 +118,8 @@ export function HeroBentoSection({
               subtitle:
                 "Bisa kirim instan GoSend/Grab atau ambil langsung di toko kami tanpa ongkir.",
               ctaLabel: "Lihat paket bundle",
-              imageUrlDesktop: "/banners/hero-bundle.jpg",
-              imageUrlMobile: "/banners/hero-bundle.jpg",
+              imageUrlDesktop: "/banners/hero-bundle.webp",
+              imageUrlMobile: "/banners/hero-bundle.webp",
               linkUrl: "/katalog?bundle=true",
               isExternal: false,
             },
@@ -292,7 +291,7 @@ export function HeroBentoSection({
                       alt={b.title}
                       width={320}
                       height={220}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                     />
                   </picture>

@@ -5,6 +5,124 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 4: Fix Baseline, Playwright E2E 390/1440, Build & CI/CD
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `chore/release-readiness-ci` (dari `perf/loading-optimization`; Phase 3 commit `7bfbc09`; Phase 4 belum di-commit/di-push)
+
+**Diubah:**
+- `src/app/api/admin/website/studio/route.ts` — `captureServerError` memakai satu objek `{ area, code, error }` (error tsc baseline dihapus).
+- `src/lib/studio-store.ts` — `studioSectionSchema.ctaUrl` menolak protocol-relative `//...`; `src/lib/studio-store.test.ts` diselaraskan dengan ekspor `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP`, `welcomeModalCtaUrl`, payload `popupConfig`, dan test protocol-relative popup/section.
+- `package.json` + `package-lock.json` — `@playwright/test` devDependency; script `test:e2e`.
+- `playwright.config.ts` (baru) — proyek `mobile-390` (390×844) dan `desktop-1440` (1440×900); webServer mock BOS port 3100 + `next start` port 3001 dengan env dummy.
+- `e2e/mock-bos-server.mjs` (baru) — mock BOS lokal deterministik (catalog, produk, voucher E2E-PROMO).
+- `e2e/storefront.spec.ts` (baru) — overflow halaman, header checkout, grid checkout, logo scroll GPU-only, MobileBottomNav, pickup Playforia Lantai 2 + Rp 0, validasi voucher via API, sticky CTA vs bottom nav (6 test × 2 viewport).
+- `src/app/checkout/page.tsx` — kelas `checkout-field-grid` pada grid kota/kode pos & koordinat untuk selector E2E.
+- `vitest.config.ts` — `include: ["src/**/*.test.ts"]` agar spec Playwright tidak dijalankan Vitest.
+- `.github/workflows/ci.yml` (baru) — Node 24, `npm ci`, lint → typecheck → vitest → build → Playwright E2E; upload report saat gagal.
+- `.gitignore` — `playwright-report/`, `test-results/`, `blob-report/`.
+- Dokumen: `TESTING.md`, `CICD.md`, `RELEASE_CHECKLIST.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi nyata:**
+- `npm run lint` → exit 0, 0 warning.
+- `npm run typecheck` → exit 0 (3 error baseline sudah hilang).
+- `npx vitest run --pool=threads` → Test Files `12 passed (12)`; Tests `66 passed (66)`.
+- `npm run build` → sukses (Next.js 16.5.1, 32 halaman).
+- `npm run test:e2e` → `6 passed (28.4s)` (mobile-390 + desktop-1440).
+- Workflow GitHub Actions belum dieksekusi di GitHub dari mesin lokal.
+
+**Status:** Selesai Fase 4; menunggu review akhir. Belum di-commit/di-push.
+
+---
+
+## 2026-12-19 — Fase 3: Optimasi Loading, Bundle, Gambar, Katalog & Header GPU-Only
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `perf/loading-optimization` (dari `feat/checkout-pickup-ux`; Phase 2 commit `9b74d56`; Phase 3 belum di-commit/di-push)
+
+**Diubah:**
+- `src/app/layout.tsx`, `src/components/BrandSplashLoader.tsx`, `src/app/globals.css` — overlay splash 820ms dihapus dari root layout; hanya `NettiWordmarkLoader` untuk route loading yang tersisa; CSS overlay dihapus.
+- `src/components/StoreMotionProvider.tsx`, `src/components/admin/AdminQueryProvider.tsx` (baru), `src/app/admin/website/banners/page.tsx` — `QueryClientProvider`/`@tanstack/react-query` keluar dari root publik dan hanya membungkus CMS Banner.
+- `next.config.ts` — `images.unoptimized: true` dipertahankan (storefront masih `<img>`), wildcard `remotePatterns https://**` dihapus; hanya local BOS `/storefront-assets/**`.
+- `public/banners/hero-skincare.webp` (17.866 B), `public/banners/hero-bundle.webp` (21.410 B) dibuat dari fallback JPG via Sharp; JPG lama dipertahankan untuk kompatibilitas URL lama.
+- `src/components/HeroBentoSection.tsx` — fallback `.webp`, side banner `loading="lazy"`, hero utama tetap `eager` + `fetchPriority="high"`, prop `featuredProducts` dihapus.
+- `src/app/keranjang/page.tsx` — gambar item mendapat `width/height/loading="lazy"/decoding="async"`; `StoreHeader.tsx` logo `width/height`; `StoreFooter.tsx` logo `width/height/loading="lazy"`; `ProductDetailClient.tsx` gambar utama `loading="eager"` + `fetchPriority="high"`.
+- `src/lib/security.ts`, `src/lib/security.test.ts`, `src/components/admin/BannerCmsClient.tsx` — default/fallback gambar hero memakai `.webp`.
+- `src/app/page.tsx`, `src/components/HomeCategoryShowcase.tsx` — `featuredProducts` mati dihapus; shelf 8 produk, showcase maks 8, exclude kode yang sudah tampil di shelf/spotlight; `src/components/HeroCarousel.tsx` (tidak direferensikan) dihapus.
+- `src/lib/bos-client.ts` — TTL + in-flight dedupe per filter katalog 15 detik (maks 100 key), `revalidateSeconds: 15` untuk semua query katalog, metadata `page/limit/totalPages` dari BOS dipetakan bila ada.
+- `src/app/api/storefront/catalog/route.ts`, `src/app/katalog/page.tsx` — komentar strategi cache; route memakai `data.total` bila tersedia; filter tetap diteruskan ke BOS.
+- `src/app/globals.css` — `.header-logo-morph` tidak lagi menganimasikan `width`/`margin-right`; hanya `transform`/`opacity` dengan `will-change: opacity, transform`.
+- Test baru: `src/lib/catalog-cache.test.ts` (TTL + in-flight dedupe).
+- Dokumen: `PERFORMANCE_BUDGET.md`, `BANNER_AND_SLIDER_MANAGER.md`, `MEDIA_ASSET_OPTIMIZATION.md`, `STOREFRONT_UX_AND_LOADING.md`, `STATE_AND_DECISIONS.md`, `TESTING.md`, `API_CONTRACTS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npx vitest run --pool=threads` → Test Files `1 failed | 11 passed (12)`; Tests `3 failed | 63 passed (66)`. Test baru catalog cache lulus; 3 kegagalan hanya baseline `studio-store.test.ts`.
+- `npm run typecheck` → hanya 3 error baseline `studio-store`/route studio; tidak ada error baru.
+- `npm run build` belum dijalankan (Fase 4).
+
+**Status:** Selesai Fase 3; menunggu persetujuan Fase 4. Belum di-commit/di-push.
+
+---
+
+## 2026-12-19 — Fase 2: Pickup Playforia Lantai 2, Voucher BOS, Mobile Nav & Responsif 390px
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `feat/checkout-pickup-ux` (dari `fix/upload-security`; belum di-commit/di-push)
+
+**Diubah:**
+- `src/lib/legal-config.ts` — konstanta `DEFAULT_PICKUP_LOCATION_NAME` ("Playforia Lantai 2 (Baby Shop by Netti)"), `pickupLocationName` di BusinessIdentity, helper `isConfiguredBusinessValue`, `getPickupServiceLabel`, `buildPickupOrderAddress` (alamat jalan hanya dari env bila terkonfigurasi).
+- `src/app/checkout/page.tsx` — kartu info pickup (lokasi, alamat opsional, jam, Rp 0); voucher divalidasi ke `/api/storefront/voucher/validate` dengan debounce/abort; estimasi potongan dari data voucher BOS (`src/lib/voucher-display.ts`), bukan kode hardcoded; `FreeShippingProgress` hanya untuk voucher `FREE_SHIPPING` tervalidasi; grid kota/kode pos & lat/lng memakai `minmax(0, 1fr)`; payload PICKUP Rp 0 + alamat Playforia.
+- `src/lib/voucher-display.ts` (baru) — estimasi tampilan diskon dari tipe/nilai voucher BOS; klien tidak mengirim nominal diskon.
+- `src/components/FreeShippingProgress.tsx` — tanpa kode `GRATISONGKIR` dan tanpa klaim "Gratis Ongkir" penuh; threshold/cap/kode dari voucher BOS tervalidasi.
+- `src/components/CartDrawer.tsx`, `src/app/keranjang/page.tsx`, `src/components/CatalogFilterShell.tsx` — target sentuh tombol tutup/qty/hapus ≥44px; progress subsidi hardcoded dihapus dari drawer.
+- `src/components/FloatingPromoWidgets.tsx`, `src/lib/studio-store.ts` — default popup tanpa kode voucher fiktif dan tanpa janji voucher sambutan.
+- `src/app/daftar/page.tsx`, `src/app/page.tsx` — hapus klaim/penyimpanan `NETTIWEB10` hardcoded; copy promo generik mengacu kanal resmi/BOS.
+- `src/app/api/storefront/orders/route.ts` — alamat PICKUP memakai `buildPickupOrderAddress()`; ongkir tetap 0.
+- `src/app/api/storefront/shipping/quote/route.ts` — label layanan PICKUP memakai `getPickupServiceLabel()`; jalur BOS REGULAR/INSTANT tidak berubah.
+- `src/components/StoreFooter.tsx`, `src/app/kontak/page.tsx`, `src/app/tentang-kami/page.tsx`, `src/app/legal/refund-policy/page.tsx` — referensi pickup konsisten ke Playforia Lantai 2 + alamat env opsional + jam pickup; tidak ada alamat jalan yang dikarang.
+- `src/app/layout.tsx` — render `MobileBottomNav` untuk semua halaman.
+- `src/app/globals.css` — `padding-bottom` mobile `.main-content` 88px; offset `.sticky-mobile-cta` 64px + safe-area; target sentuh header/drawer/qty/chip ≥44px; sembunyikan badge/divider header checkout di <768px; Plus Jakarta Sans `salt/ss01/ss02` off + `font-variant-alternates: normal`; `tabular-nums` untuk harga/diskon/qty/subtotal; CSS kartu pickup.
+- Test baru: `src/lib/legal-config.test.ts`, `src/lib/voucher-display.test.ts`, `src/lib/pickup-order-route.test.ts`.
+- Dokumen: `STYLE.md`, `STORE_PICKUP_AND_BITESHIP.md`, `PROMO_DISCOUNT_AND_VOUCHER.md`, `ORDER_WEBHOOK_AND_STATUS.md`, `API_CONTRACTS.md`, `TESTING.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npx vitest run --pool=threads` → Test Files `1 failed | 10 passed (11)`; Tests `3 failed | 62 passed (65)`. Test baru pickup/voucher lulus semua (11/11); 3 kegagalan hanya baseline `studio-store.test.ts`.
+- `npm run typecheck` → 3 error baseline `studio-store`/route studio saja; tidak ada error tsc baru. `npm run build` belum dijalankan (Fase 4).
+
+**Status:** Selesai Fase 2; menunggu persetujuan Fase 3. Belum di-commit/di-push.
+
+---
+
+## 2026-12-19 — Fase 1: Keamanan Upload Banner & Auth Admin Fail-Closed
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `fix/upload-security` (dari `main`, belum di-push)
+
+**Diubah:**
+- `src/app/api/admin/website/banners/upload/route.ts` — guard `Content-Length` (maks 5 MB + 512 KB overhead) sebelum `request.formData()`, error multipart `INVALID_MULTIPART` tanpa stack trace, cek ukuran file sebelum buffer, `limitInputPixels` 25 MP, pemetaan `IMAGE_TOO_LARGE`, validasi path output tetap di `public/banners/uploads`, dan parameter batas untuk jalur `removeWhiteBg`.
+- `src/lib/logo-transparent.ts` — Sharp memakai `limitInputPixels`, resize output maks 1600×760/900×600, kompresi PNG optimal, downscale/palette fallback hingga output ≤2 MB.
+- `src/lib/banner-schema.ts` — konstanta batas upload bersama (MIME JPG/PNG/WebP, 5 MB, 25 MP, batas request).
+- `src/lib/banner-upload.ts` (baru) — preflight klien yang dapat diuji (MIME tanpa SVG, file kosong, ukuran).
+- `src/components/admin/BannerCmsClient.tsx` — preflight sebelum request upload.
+- `src/lib/auth-security.ts`, `src/lib/security.ts` — admin/upload fail-closed bila `WEBSITE_ADMIN_API_SECRET` tidak diset, termasuk development; `isAdminAuthRequired()` always true.
+- `src/app/api/admin/auth/session/route.ts` — login tanpa secret mengembalikan 503 `AUTH_NOT_CONFIGURED` (bukan bypass dev).
+- `src/lib/upload-security.test.ts` (baru), `src/lib/admin-auth-route.test.ts` (baru), `src/lib/auth-security.test.ts` — test regresi upload, path traversal, MIME palsu, >25 MP, `removeWhiteBg`, preflight, dan auth fail-closed.
+- `vitest.config.ts` (baru) — alias `@` untuk test integration route.
+- Dokumen `aturan/` terkait: `SECURITY.md`, `ADMIN_CMS_ROLES.md`, `ADMIN_2FA_AND_RBAC_SECURITY.md`, `UPLOAD_AND_XSS_CSP_SECURITY.md`, `MEDIA_ASSET_OPTIMIZATION.md`, `PERFORMANCE_BUDGET.md`, `DEBUG_PLAYBOOK.md`, `RELEASE_CHECKLIST.md`, `ENVIRONMENT_MATRIX.md`, `TESTING.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npx vitest run --pool=threads` → Test Files `1 failed | 7 passed (8)`; Tests `3 failed | 51 passed (54)`. Semua test baru lulus (upload 16/16; auth 9/9 termasuk route login); 3 kegagalan hanya baseline `src/lib/studio-store.test.ts` yang sengaja belum diperbaiki (Fase 4).
+- `npm run typecheck` → 3 error baseline `studio/store` saja; tidak ada error tsc baru di luar baseline. `npm run build` belum dijalankan (Fase 4).
+
+**Status:** Selesai Fase 1; menunggu persetujuan Fase 2.
+
 ---
 
 ## 2026-12-16 — Favicon: latar lingkaran putih (logo pink tetap)

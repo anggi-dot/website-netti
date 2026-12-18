@@ -8,6 +8,8 @@ import {
   verifyAdminRequest,
   verifyAdminSessionToken,
   verifyOAuthStateCallback,
+  verifyAdminCookieValue,
+  isAdminAuthRequired,
 } from "./auth-security";
 import {
   resolveSafeInternalRedirect,
@@ -194,5 +196,20 @@ describe("Admin Session Integrity & Route Authorization", () => {
       headers: { authorization: `Bearer ${secret}` },
     });
     expect(verifyAdminRequest(headerReq).authorized).toBe(true);
+  });
+
+  it("fails closed when WEBSITE_ADMIN_API_SECRET is missing, even outside production", () => {
+    const secret = "secret-used-before-removal-2026";
+    const token = createAdminSessionToken(secret);
+    delete process.env.WEBSITE_ADMIN_API_SECRET;
+    delete process.env.REQUIRE_ADMIN_AUTH;
+
+    const anonReq = new Request("http://127.0.0.1:3001/api/admin/website/banners");
+    const result = verifyAdminRequest(anonReq);
+
+    expect(result.authorized).toBe(false);
+    expect(result.reason).toContain("WEBSITE_ADMIN_API_SECRET");
+    expect(isAdminAuthRequired()).toBe(true);
+    expect(verifyAdminCookieValue(token).authorized).toBe(false);
   });
 });

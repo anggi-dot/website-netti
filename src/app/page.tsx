@@ -35,6 +35,8 @@ import type {
 
 export const dynamic = "force-dynamic";
 
+const HOME_SHELF_LIMIT = 8;
+const HOME_SPOTLIGHT_LIMIT = 4;
 const DEFAULT_LAYOUT_SECTIONS: WebsiteLayoutSection[] = [
   { id: "sec-hero", type: "HERO_BENTO", title: "Banner Utama", bgTheme: "white", isActive: true },
   { id: "sec-triple", type: "TRIPLE_BANNERS", title: "Promo Pilihan 3 Kolom", bgTheme: "white", isActive: true },
@@ -197,7 +199,6 @@ export default async function HomePage() {
                 sideTop={heroSideTop}
                 sideBottom={heroSideBottom}
                 legacyBanners={catalog?.banners ?? []}
-                featuredProducts={regularProducts.slice(0, 3)}
               />
             </div>
           </div>
@@ -342,7 +343,7 @@ export default async function HomePage() {
 
             {catalog && shelfItems.length > 0 ? (
               <div className="product-shelf">
-                {shelfItems.slice(0, 12).map((product) => (
+                {shelfItems.slice(0, HOME_SHELF_LIMIT).map((product) => (
                   <ProductCard key={`${sec.id}-${product.code}`} product={product} />
                 ))}
               </div>
@@ -371,6 +372,7 @@ export default async function HomePage() {
             products={regularProducts}
             categories={catalog.categories}
             totalCount={catalog.items.length}
+            excludeCodes={excludedShowcaseCodes}
           />
         );
 
@@ -379,10 +381,10 @@ export default async function HomePage() {
           <section className="account-vs-member-grid" aria-label="Daftar akun gratis dan langganan member bulanan">
             <div className="panel conversion-card">
               <span className="conversion-eyebrow">Akun gratis · 10 detik</span>
-              <h2 className="conversion-title">Daftar Akun &amp; Dapat Voucher Belanja Pertama</h2>
+              <h2 className="conversion-title">Daftar Akun Gratis &amp; Simpan Wishlist</h2>
               <p className="footer-muted">
-                Simpan wishlist, lacak pesanan otomatis lewat WhatsApp, dan nikmati voucher sambutan
-                untuk pesanan pertama Bunda.
+                Simpan wishlist, lacak pesanan otomatis lewat WhatsApp, dan cek promo resmi yang tersedia di
+                halaman Checkout.
               </p>
               <div className="conversion-actions">
                 <Link href="/daftar" className="btn btn-cta">
@@ -423,6 +425,25 @@ export default async function HomePage() {
         return null;
     }
   }
+
+  // Avoid rendering the same products in the shelf, spotlight, and showcase.
+  const excludedShowcaseCodes = Array.from(
+    new Set(
+      activeSections.flatMap((sec) => {
+        if (sec.type === "PRODUCT_SHELF") {
+          return filterProductsForSection(sec, regularProducts, bundleProducts, allItems)
+            .slice(0, HOME_SHELF_LIMIT)
+            .map((p) => p.code);
+        }
+        if (sec.type === "EDITORIAL_SPOTLIGHT") {
+          return filterProductsForSection(sec, regularProducts, bundleProducts, allItems)
+            .slice(0, HOME_SPOTLIGHT_LIMIT)
+            .map((p) => p.code);
+        }
+        return [];
+      }),
+    ),
+  );
 
   return (
     <div className="home-sections-root content-fade-in">

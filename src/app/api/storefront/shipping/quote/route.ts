@@ -3,6 +3,7 @@ import { BosConnectorError, fetchShippingQuote } from "@/lib/bos-client";
 import { shippingQuoteRequestSchema } from "@/lib/checkout-schema";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { parseSafeJsonBody } from "@/lib/security";
+import { getPickupServiceLabel } from "@/lib/legal-config";
 
 export async function POST(request: NextRequest) {
   const rl = await enforceRateLimit(request, "shipping_quote");
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
           {
             method: "PICKUP",
             courierCode: "STORE_PICKUP",
-            serviceName: "Ambil di Toko (Baby Shop by Netti)",
+            serviceName: getPickupServiceLabel(),
             cost: 0,
             estimatedDays: "Siap diambil setelah konfirmasi POS",
           },

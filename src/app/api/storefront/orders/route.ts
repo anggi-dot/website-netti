@@ -4,6 +4,7 @@ import { createOrderRequestSchema } from "@/lib/checkout-schema";
 import { captureServerError } from "@/lib/error-tracker";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { parseSafeJsonBody } from "@/lib/security";
+import { buildPickupOrderAddress } from "@/lib/legal-config";
 
 export async function POST(request: NextRequest) {
   const rl = await enforceRateLimit(request, "checkout");
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
         whatsapp: cleanOrder.customer.whatsapp,
         address:
           cleanOrder.shipping.method === "PICKUP"
-            ? "Ambil di Toko (Store Pickup)"
+            ? buildPickupOrderAddress()
             : cleanOrder.customer.address,
         city: cleanOrder.customer.city,
         postalCode: cleanOrder.customer.postalCode,

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { CheckCircle, ClockCountdown, Sparkle, Truck } from "@/components/icons/StoreIcons";
+import { CheckCircle, ClockCountdown, Sparkle, Storefront, Truck } from "@/components/icons/StoreIcons";
 import { AnimatedEmptyState } from "@/components/AnimatedEmptyState";
 import { FreeShippingProgress } from "@/components/FreeShippingProgress";
 import { HoldToConfirmButton } from "@/components/HoldToConfirmButton";
@@ -17,7 +17,17 @@ import {
   getOrderStatusLabel,
   getShippingMethodLabel,
 } from "@/lib/format";
-import { LEGAL_POLICY_VERSION } from "@/lib/legal-config";
+import {
+  LEGAL_POLICY_VERSION,
+  buildPickupOrderAddress,
+  getBusinessIdentity,
+  getPickupServiceLabel,
+  isConfiguredBusinessValue,
+} from "@/lib/legal-config";
+import {
+  estimateVoucherDiscount,
+  type VoucherDisplayData,
+} from "@/lib/voucher-display";
 import { sanitizePaymentRedirectUrl } from "@/lib/url-safe";
 import type {
   CreateOrderResponse,
@@ -25,6 +35,12 @@ import type {
   ShippingMethod,
   ShippingQuoteOption,
 } from "@/lib/types";
+
+type VoucherValidationState = {
+  status: "idle" | "validating" | "invalid" | "valid";
+  message: string | null;
+  voucher: VoucherDisplayData | null;
+};
 
 function generateRequestId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -40,6 +56,10 @@ function generateRequestId(): string {
 
 export default function CheckoutPage() {
   const { items, subtotal, totalWeightGrams, clearCart } = useCart();
+  const biz = getBusinessIdentity();
+  const pickupLocationName = biz.pickupLocationName;
+  const pickupServiceLabel = getPickupServiceLabel(biz);
+  const hasStoreAddress = isConfiguredBusinessValue(biz.address);
 
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -93,46 +113,121 @@ export default function CheckoutPage() {
     return selectedOption?.cost ?? 0;
   }, [shippingMethod, selectedOption]);
 
-  const estimatedVoucherDiscount = useMemo(() => {
+  const [voucherState, setVoucherState] = useState<VoucherValidationState>({
+    status: "idle",
+    message: null,
+    voucher: null,
+  });
+
+  useEffect(() => {
     const code = voucherCode.trim().toUpperCase();
-    if (code === "GRATISONGKIR" && subtotal >= 150000) {
-      return Math.min(shippingCost, 10000);
-    }
-    if (code === "NETTIWEB10" && subtotal >= 100000) {
-      return Math.min(subtotal, 10000);
-    }
-    return 0;
-  }, [voucherCode, subtotal, shippingCost]);
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(async () => {
+      if (!code) {
+        setVoucherState({ status: "idle", message: null, voucher: null });
+        return;
+      }
+
+      if (!/^[A-Z0-9_-]{4,24}$/.test(code)) {
+        setVoucherState({
+          status: "invalid",
+          message: "Format kode voucher 4–24 karakter huruf/angka tanpa spasi.",
+          voucher: null,
+        });
+        return;
+      }
+
+      setVoucherState({
+        status: "validating",
+        message: "Memeriksa kode voucher ke Netti POS...",
+        voucher: null,
+      });
+
+      try {
+        const res = await fetch("/api/storefront/voucher/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, subtotal }),
+          signal: controller.signal,
+        });
+        const json = (await res.json()) as {
+          valid?: boolean;
+          voucher?: VoucherDisplayData;
+          message?: string;
+        };
+
+        if (controller.signal.aborted) return;
+
+        if (!res.ok || !json.valid || !json.voucher) {
+          setVoucherState({
+            status: "invalid",
+            message: json.message || "Kode voucher tidak valid atau belum memenuhi syarat.",
+            voucher: null,
+          });
+          return;
+        }
+
+        setVoucherState({ status: "valid", message: null, voucher: json.voucher });
+      } catch {
+        if (controller.signal.aborted) return;
+        setVoucherState({
+          status: "invalid",
+          message: "Gagal memvalidasi voucher ke Netti POS. Coba lagi atau kosongkan kode voucher.",
+          voucher: null,
+        });
+      }
+    }, 450);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [voucherCode, subtotal]);
+
+  const normalizedVoucherCode = voucherCode.trim().toUpperCase();
+  const validatedVoucher =
+    voucherState.status === "valid" &&
+    voucherState.voucher?.code === normalizedVoucherCode
+      ? voucherState.voucher
+      : null;
+
+  const estimatedVoucherDiscount = useMemo(
+    () =>
+      validatedVoucher
+        ? estimateVoucherDiscount(validatedVoucher, subtotal, shippingCost)
+        : 0,
+    [validatedVoucher, subtotal, shippingCost],
+  );
 
   const grandTotal = Math.max(0, subtotal - estimatedVoucherDiscount + shippingCost);
 
-  // Real-time input feedback (Voucher, Mitra Referral ?ref=alias, Ongkir)
   const voucherFeedback = useMemo(() => {
-    const code = voucherCode.trim().toUpperCase();
-    if (!code) return null;
-    if (code === "GRATISONGKIR") {
-      if (subtotal >= 150000) {
-        return { tone: "ok" as const, text: "GRATISONGKIR memenuhi syarat (subsidi ongkir s/d Rp 10.000)." };
-      }
+    if (validatedVoucher) {
       return {
-        tone: "warn" as const,
-        text: `Tambah ${formatIdr(150000 - subtotal)} lagi agar GRATISONGKIR aktif (min. Rp 150.000).`,
+        tone: "ok" as const,
+        text: `${validatedVoucher.code} valid — ${validatedVoucher.name}. Estimasi potongan ${formatIdr(estimatedVoucherDiscount)}; final dihitung Netti POS.`,
       };
     }
-    if (code === "NETTIWEB10") {
-      if (subtotal >= 100000) {
-        return { tone: "ok" as const, text: "NETTIWEB10 siap dipakai (potongan Rp 10.000 di POS)." };
-      }
+
+    if (voucherState.status === "validating") {
       return {
         tone: "warn" as const,
-        text: `Tambah ${formatIdr(100000 - subtotal)} lagi agar NETTIWEB10 aktif (min. Rp 100.000).`,
+        text: voucherState.message || "Memeriksa kode voucher ke Netti POS...",
       };
     }
-    if (!/^[A-Z0-9_-]{4,24}$/.test(code)) {
-      return { tone: "error" as const, text: "Format kode voucher 4–24 karakter huruf/angka tanpa spasi." };
+
+    if (voucherState.status === "invalid") {
+      return {
+        tone: "error" as const,
+        text: voucherState.message || "Kode voucher tidak valid.",
+      };
     }
-    return { tone: "info" as const, text: `Kode "${code}" akan diverifikasi langsung oleh Netti POS saat checkout.` };
-  }, [voucherCode, subtotal]);
+
+    return null;
+  }, [voucherState, estimatedVoucherDiscount, validatedVoucher]);
+
+  // Real-time input feedback (Voucher, Mitra Referral ?ref=alias, Ongkir)
 
   const referralFeedback = useMemo(() => {
     const clean = referralAlias.trim().toLowerCase();
@@ -145,7 +240,10 @@ export default function CheckoutPage() {
 
   const shippingFeedback = useMemo(() => {
     if (shippingMethod === "PICKUP") {
-      return { tone: "ok" as const, text: "Ambil di Toko (Rp 0) langsung siap — tanpa ongkir." };
+      return {
+        tone: "ok" as const,
+        text: `Ambil di Toko (Rp 0) di ${pickupLocationName} — siap diambil setelah konfirmasi POS.`,
+      };
     }
     if (selectedOption) {
       return {
@@ -157,7 +255,7 @@ export default function CheckoutPage() {
       return { tone: "info" as const, text: "Alamat siap — klik 'Cek Tarif Ongkir' untuk memilih kurir." };
     }
     return { tone: "warn" as const, text: "Lengkapi alamat & kota tujuan untuk menghitung tarif ongkir." };
-  }, [shippingMethod, selectedOption, address, city]);
+  }, [shippingMethod, selectedOption, address, city, pickupLocationName]);
 
   function parseOptionalCoord(val: string): number | undefined {
     const trimmed = val.trim();
@@ -175,7 +273,7 @@ export default function CheckoutPage() {
       const pickupOpt: ShippingQuoteOption = {
         method: "PICKUP",
         courierCode: "STORE_PICKUP",
-        serviceName: "Ambil di Toko (Baby Shop by Netti)",
+        serviceName: pickupServiceLabel,
         cost: 0,
         estimatedDays: "Siap diambil setelah konfirmasi POS",
       };
@@ -253,6 +351,15 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (voucherCode.trim() && !validatedVoucher) {
+      setErrorMsg(
+        voucherState.status === "validating"
+          ? "Tunggu validasi voucher selesai terlebih dahulu."
+          : "Kode voucher belum valid. Perbaiki atau kosongkan kode voucher.",
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/storefront/orders", {
@@ -265,7 +372,7 @@ export default function CheckoutPage() {
             whatsapp: whatsapp.trim(),
             address:
               shippingMethod === "PICKUP"
-                ? "Ambil di Toko (Store Pickup)"
+                ? buildPickupOrderAddress(biz)
                 : address.trim(),
             city: city.trim() || undefined,
             postalCode: postalCode.trim() || undefined,
@@ -274,14 +381,14 @@ export default function CheckoutPage() {
           shipping: {
             method: shippingMethod,
             courierCode: selectedOption?.courierCode ?? "STORE_PICKUP",
-            serviceName: selectedOption?.serviceName ?? "Ambil di Toko",
+            serviceName: selectedOption?.serviceName ?? pickupServiceLabel,
             cost: shippingCost,
             destinationLatitude:
               shippingMethod === "INSTANT" ? parseOptionalCoord(latitude) : undefined,
             destinationLongitude:
               shippingMethod === "INSTANT" ? parseOptionalCoord(longitude) : undefined,
           },
-          voucherCode: voucherCode.trim() || undefined,
+          voucherCode: validatedVoucher?.code || undefined,
           referralAlias: referralAlias.trim() || undefined,
           legalConsent: {
             termsAccepted: true,
@@ -578,6 +685,24 @@ export default function CheckoutPage() {
               ))}
             </div>
 
+            {shippingMethod === "PICKUP" && (
+              <div className="pickup-info-card" role="status" aria-live="polite">
+                <div className="pickup-info-head">
+                  <Storefront size={20} weight="duotone" color="var(--netti-primary)" aria-hidden="true" />
+                  <strong>Ambil di Toko (In-Store Pickup) — Rp 0</strong>
+                </div>
+                <p className="pickup-info-location">{pickupLocationName}</p>
+                {hasStoreAddress && (
+                  <p className="pickup-info-detail">Alamat: {biz.address}</p>
+                )}
+                <p className="pickup-info-detail">Jam pickup: {biz.pickupHours}</p>
+                <p className="pickup-info-note">
+                  Pesanan disiapkan setelah pembayaran dikonfirmasi. Tunggu konfirmasi Netti POS
+                  sebelum mengambil pesanan.
+                </p>
+              </div>
+            )}
+
             {shippingMethod !== "PICKUP" && (
               <>
                 <div className="field">
@@ -592,7 +717,7 @@ export default function CheckoutPage() {
                     placeholder="Nama jalan, nomor rumah, RT/RW, patokan"
                   />
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div className="checkout-field-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
                   <div className="field">
                     <label htmlFor="checkout-city">Kota / Kecamatan</label>
                     <input
@@ -616,7 +741,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {shippingMethod === "INSTANT" && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div className="checkout-field-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
                     <div className="field">
                       <label htmlFor="checkout-lat">Latitude Tujuan (Opsional GoSend/Grab)</label>
                       <input
@@ -730,7 +855,14 @@ export default function CheckoutPage() {
         {/* Ringkasan & Pembayaran */}
         <aside className="panel">
           <h2 style={{ margin: "0 0 12px", fontSize: "1.05rem" }}>Ringkasan Pesanan</h2>
-          <FreeShippingProgress subtotal={subtotal} />
+          {validatedVoucher?.type === "FREE_SHIPPING" && validatedVoucher.maxSubsidyCapRp > 0 && (
+            <FreeShippingProgress
+              subtotal={subtotal}
+              thresholdRp={validatedVoucher.minSpendRp}
+              subsidyRp={validatedVoucher.maxSubsidyCapRp}
+              voucherCode={validatedVoucher.code}
+            />
+          )}
           <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
             {items.map((item) => (
               <div key={item.skuCode} className="summary-row">
@@ -748,8 +880,11 @@ export default function CheckoutPage() {
               id="checkout-voucher"
               className="input"
               value={voucherCode}
-              onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-              placeholder="Contoh: GRATISONGKIR atau NETTIWEB10"
+              onChange={(e) => {
+                setVoucherCode(e.target.value.toUpperCase());
+                setVoucherState({ status: "idle", message: null, voucher: null });
+              }}
+              placeholder="Masukkan kode voucher resmi dari promo aktif"
             />
             <AnimatePresence mode="wait">
               {voucherFeedback && (
@@ -825,7 +960,7 @@ export default function CheckoutPage() {
               <span className="summary-amount">{formatIdr(subtotal)}</span>
             </div>
             <div className="summary-row">
-              <span className="summary-label">Potongan voucher</span>
+              <span className="summary-label">Potongan voucher (estimasi)</span>
               <span
                 className="summary-amount"
                 style={{

@@ -5,7 +5,7 @@
 ## Pembuatan order
 - `POST /api/storefront/orders` → validasi rate limit `checkout` + body (32 KB) + `createOrderRequestSchema` → panggil `createStorefrontOrder` (HMAC + idempotency).
 - Payload allow-list eksplisit; field klien di luar skema dibuang/ditolak (`.strict()`).
-- Pickup: alamat diganti "Ambil di Toko (Store Pickup)" dan ongkir dipaksa 0.
+- Pickup: alamat diganti `buildPickupOrderAddress()` → "Ambil di Toko (Store Pickup) — Playforia Lantai 2 (Baby Shop by Netti)" (+ alamat env bila terkonfigurasi) dan ongkir dipaksa 0.
 
 ## Status pesanan (`OrderStatus`)
 `PENDING_PAYMENT`, `PAID`, `PACKING`, `READY_FOR_PICKUP`, `SHIPPED`, `COMPLETED`, `CANCELLED`, `EXPIRED`.

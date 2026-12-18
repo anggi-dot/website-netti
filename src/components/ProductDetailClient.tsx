@@ -98,6 +98,8 @@ export function ProductDetailClient({ product }: { product: StorefrontProductDet
                 width={1080}
                 height={1080}
                 alt={activeImage.alt || product.name}
+                loading="eager"
+                fetchPriority="high"
                 className="product-thumb"
                 decoding="async"
               />
