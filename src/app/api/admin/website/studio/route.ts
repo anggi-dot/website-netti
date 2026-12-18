@@ -56,7 +56,11 @@ export async function PUT(request: NextRequest) {
         { status: 400 },
       );
     }
-    captureServerError("admin_studio_put", err);
+    captureServerError({
+      area: "admin_studio_put",
+      code: "INTERNAL_ERROR",
+      error: err,
+    });
     return NextResponse.json(
       { error: "INTERNAL_ERROR", message: "Gagal menyimpan konfigurasi Website Studio." },
       { status: 500 },

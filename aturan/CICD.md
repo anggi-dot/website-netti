@@ -1,9 +1,23 @@
 # CI/CD — website_netti
 
-> Status: ⛔ **Belum ada pipeline CI** (tidak ada `.github/workflows`, `.gitlab-ci.yml`, dsb.) per 2026-12-16.
+> Status: ✅ Pipeline GitHub Actions tersedia di `.github/workflows/ci.yml` (ditambahkan Fase 4, 2026-12-19). Workflow belum dieksekusi di GitHub dari mesin lokal.
 
-## Yang tersedia saat ini
-`package.json`:
+## Workflow CI (`.github/workflows/ci.yml`)
+Trigger: `push` ke `main` dan semua `pull_request`. Node **24** (`actions/setup-node`), cache npm, `concurrency` membatalkan run lama.
+
+Urutan gate dalam satu job `quality-gate`:
+1. `npm ci`
+2. `npm run lint` — 0 warning
+3. `npm run typecheck` — `tsc --noEmit`
+4. `npx vitest run --pool=threads` — 12 file / 66 test
+5. `npm run build` — Next.js 16.5.1
+6. `npx playwright install --with-deps chromium`
+7. `npm run test:e2e` — Playwright 390×844 & 1440×900 dengan mock BOS lokal (`e2e/mock-bos-server.mjs`) dan env dummy di `playwright.config.ts`
+8. Upload artifact `playwright-report/` bila gagal.
+
+Env dummy E2E diatur di `playwright.config.ts` (bukan `.env` asli): `NETTI_BOS_API_URL=http://127.0.0.1:3100`, `NETTI_BOS_API_KEY`, `NETTI_BOS_HMAC_SECRET`, `WEBSITE_ADMIN_API_SECRET`, `MIDTRANS_MODE=sandbox`.
+
+## Scripts (`package.json`)
 ```json
 "scripts": {
   "dev": "next dev --hostname 0.0.0.0 --port 3001",
@@ -12,18 +26,18 @@
   "typecheck": "tsc --noEmit",
   "lint": "eslint src --max-warnings 0",
   "test": "vitest run",
+  "test:e2e": "playwright test",
   "check": "npm run lint && npm run typecheck && npm run test && npm run build"
 }
 ```
 Node engine: `>=24.0.0 <25`.
 
-## Pipeline minimum yang disarankan
-1. `npm ci` (gunakan `package-lock.json`).
-2. `npm run lint` — maksimal 0 warning.
-3. `npm run typecheck` — **saat ini gagal 3 error**, wajib diperbaiki dulu.
-4. `npm test` — CI Linux seharusnya tidak terkena `EPERM` forks; jika terkena gunakan `--pool=threads`.
-5. `npm run build` dengan env dummy yang valid (tanpa secret asli).
-6. Guard: pastikan tidak ada secret di `NEXT_PUBLIC_`; tidak ada `console.log` data sensitif; `git diff --exit-code`.
+## Verifikasi lokal (Fase 4)
+- `npm run lint` → lulus.
+- `npm run typecheck` → lulus.
+- `npx vitest run --pool=threads` → 12 files, 66 tests lulus.
+- `npm run build` → sukses.
+- `npm run test:e2e` → 6 passed (mobile-390 + desktop-1440).
 
 ## Deployment (mengacu dokumen)
 - Opsi disebut di OPS: Vercel / Cloud Run / reverse proxy. Run lokal: `dev` port 3001 (BOS di 3000).
@@ -33,5 +47,5 @@ Node engine: `>=24.0.0 <25`.
 
 ## Aturan
 - Jangan commit `.env.local` / rahasia.
-- Jalankan `npm run check` sebelum rilis (setelah 3 error diperbaiki).
+- Jalankan `npm run check` sebelum rilis.
 - Catat perubahan pipeline di `../log/PERUBAHAN.md`.

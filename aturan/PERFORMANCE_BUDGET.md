@@ -26,7 +26,7 @@
 - `next.config.ts`: `images.unoptimized: true` dipertahankan karena seluruh gambar storefront masih `<img>` biasa (aset BOS/upload dinamis); wildcard `remotePatterns https://**` sudah dihapus, hanya local BOS `/storefront-assets/**` yang tersisa.
 - Aset statis `hero-bundle.jpg` & `hero-skincare.jpg` (masing-masing ±450 KB) dipertahankan untuk kompatibilitas URL lama di data BOS, tetapi default UI sekarang memakai WebP ±18–21 KB.
 - `BrandSplashLoader` overlay 820ms dihapus; `@tanstack/react-query` dipindah ke `AdminQueryProvider` khusus CMS Banner; animasi `.header-logo-morph` hanya `transform`/`opacity`.
-- Belum ada pengukuran Lighthouse/bundle analyzer tercatat di repo; `npm run build` belum dijalankan (Fase 4).
+- `npm run build` sukses di Fase 4 (Next.js 16.5.1, 32 halaman); belum ada pengukuran Lighthouse/bundle analyzer tercatat di repo.
 
 ## Cara verifikasi (rekomendasi)
 `npm run build` lalu ukur ukuran route; Lighthouse mobile 375px; audit bucket Sharp; pastikan lazy-load gambar non-hero.

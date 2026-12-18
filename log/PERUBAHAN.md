@@ -5,6 +5,37 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 4: Fix Baseline, Playwright E2E 390/1440, Build & CI/CD
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `chore/release-readiness-ci` (dari `perf/loading-optimization`; Phase 3 commit `7bfbc09`; Phase 4 belum di-commit/di-push)
+
+**Diubah:**
+- `src/app/api/admin/website/studio/route.ts` — `captureServerError` memakai satu objek `{ area, code, error }` (error tsc baseline dihapus).
+- `src/lib/studio-store.ts` — `studioSectionSchema.ctaUrl` menolak protocol-relative `//...`; `src/lib/studio-store.test.ts` diselaraskan dengan ekspor `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP`, `welcomeModalCtaUrl`, payload `popupConfig`, dan test protocol-relative popup/section.
+- `package.json` + `package-lock.json` — `@playwright/test` devDependency; script `test:e2e`.
+- `playwright.config.ts` (baru) — proyek `mobile-390` (390×844) dan `desktop-1440` (1440×900); webServer mock BOS port 3100 + `next start` port 3001 dengan env dummy.
+- `e2e/mock-bos-server.mjs` (baru) — mock BOS lokal deterministik (catalog, produk, voucher E2E-PROMO).
+- `e2e/storefront.spec.ts` (baru) — overflow halaman, header checkout, grid checkout, logo scroll GPU-only, MobileBottomNav, pickup Playforia Lantai 2 + Rp 0, validasi voucher via API, sticky CTA vs bottom nav (6 test × 2 viewport).
+- `src/app/checkout/page.tsx` — kelas `checkout-field-grid` pada grid kota/kode pos & koordinat untuk selector E2E.
+- `vitest.config.ts` — `include: ["src/**/*.test.ts"]` agar spec Playwright tidak dijalankan Vitest.
+- `.github/workflows/ci.yml` (baru) — Node 24, `npm ci`, lint → typecheck → vitest → build → Playwright E2E; upload report saat gagal.
+- `.gitignore` — `playwright-report/`, `test-results/`, `blob-report/`.
+- Dokumen: `TESTING.md`, `CICD.md`, `RELEASE_CHECKLIST.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi nyata:**
+- `npm run lint` → exit 0, 0 warning.
+- `npm run typecheck` → exit 0 (3 error baseline sudah hilang).
+- `npx vitest run --pool=threads` → Test Files `12 passed (12)`; Tests `66 passed (66)`.
+- `npm run build` → sukses (Next.js 16.5.1, 32 halaman).
+- `npm run test:e2e` → `6 passed (28.4s)` (mobile-390 + desktop-1440).
+- Workflow GitHub Actions belum dieksekusi di GitHub dari mesin lokal.
+
+**Status:** Selesai Fase 4; menunggu review akhir. Belum di-commit/di-push.
+
+---
+
 ## 2026-12-19 — Fase 3: Optimasi Loading, Bundle, Gambar, Katalog & Header GPU-Only
 
 **Oleh:** Agen (sesuai persetujuan pengguna)

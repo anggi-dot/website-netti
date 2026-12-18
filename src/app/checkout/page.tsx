@@ -717,7 +717,7 @@ export default function CheckoutPage() {
                     placeholder="Nama jalan, nomor rumah, RT/RW, patokan"
                   />
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+                <div className="checkout-field-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
                   <div className="field">
                     <label htmlFor="checkout-city">Kota / Kecamatan</label>
                     <input
@@ -741,7 +741,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {shippingMethod === "INSTANT" && (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+                  <div className="checkout-field-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
                     <div className="field">
                       <label htmlFor="checkout-lat">Latitude Tujuan (Opsional GoSend/Grab)</label>
                       <input

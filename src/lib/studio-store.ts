@@ -37,7 +37,10 @@ export const studioSectionSchema = z.object({
     .trim()
     .max(200)
     .refine(
-      (v) => v === "" || v.startsWith("/") || /^https:\/\//i.test(v),
+      (v) =>
+        v === "" ||
+        (v.startsWith("/") && !v.startsWith("//")) ||
+        /^https:\/\//i.test(v),
       "URL harus path internal (/...) atau https://",
     )
     .optional()
