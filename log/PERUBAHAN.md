@@ -5,6 +5,37 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 7: Panel Mitra Referral, Fondasi Loyalty & Status Sinkronisasi CMS
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `feat/fase-7-referral-loyalty-cms` (dari `perf/fase-6-images-and-cleanup` commit `876e333`; belum di-commit/di-push)
+
+**Diubah:**
+- `src/lib/referral-links.ts` (baru) + `src/lib/referral-links.test.ts` (baru) — sanitasi alias `^[a-z0-9_-]{3,32}$` (NFKC/lowercase, buang karakter non-aman, tolak panjang >32), generator `https://netti.id/?ref=<alias>`, anti-XSS.
+- `src/components/ReferralCapture.tsx` — memakai `sanitizeReferralQueryParam` untuk `?ref=`.
+- `src/components/ReferralPartnerPanel.tsx` (baru) + `src/app/mitra-referral/page.tsx` (baru) — input alias, tautan otomatis, tombol salin ≥44px dengan clipboard + toast `sonner`, unavailable state jujur untuk klik/konversi/saldo komisi.
+- `src/app/member/page.tsx` — tombol/tautan ke `/mitra-referral` dan panel *Status Poin & Tier Netti Club* dengan unavailable state (`—` / "Menunggu endpoint BOS"), `tabular-nums`.
+- `src/components/StoreFooter.tsx` — tautan "Mitra referral".
+- `src/components/admin/BannerCmsClient.tsx` — indikator status query BOS (tersinkron/menyinkronkan/gagal) `role=status`.
+- `src/components/admin/WebsiteStudioClient.tsx` — indikator config lokal terisolasi (tidak memakai koneksi BOS) + status saat menyimpan; auth fail-closed tidak diubah.
+- `src/app/globals.css` — style panel referral, loyalty availability, dan badge sinkronisasi CMS.
+- `e2e/storefront.spec.ts` — test baru 390×844 & 1440×900: generator tautan referral, tombol salin ≥44px, unavailable state, dan panel loyalty `/member`.
+- Dokumen: `API_CONTRACTS.md` (§6 kontrak BOS yang menunggu: loyalty & referral), `AFFILIATE_REFERRAL_WALLET.md`, `LOYALTY_POINTS_AND_TIERS.md`, `ADMIN_CMS_ROLES.md`, `TESTING.md`, `CICD.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi nyata:**
+- `npm run design:lint` → 0 errors, 8 warnings orphaned-tokens.
+- `npm run lint` → exit 0, 0 warning.
+- `npm run typecheck` → exit 0.
+- `npx vitest run --pool=threads` → 14 files, 73 tests passed.
+- `npm run build` → sukses (Next.js 16.5.1, 33 halaman; rute `/mitra-referral` tersedia).
+- `npm run test:e2e` → 8 passed (48.1s) — 4 skenario × mobile-390 & desktop-1440.
+- `e2e/mock-bos-server.mjs` tidak memerlukan endpoint baru karena panel referral/loyalty memakai unavailable state yang belum memanggil BOS; kontrak endpoint BOS yang dibutuhkan tercatat di `API_CONTRACTS.md`.
+
+**Status:** Selesai Fase 7; menunggu review akhir. **Belum di-commit dan belum di-push.**
+
+---
+
 ## 2026-12-19 — Fase 6: Performa Gambar, Copy Promo, .env.example & Drift Dokumen
 
 **Oleh:** Agen (sesuai persetujuan pengguna)

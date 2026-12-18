@@ -210,3 +210,37 @@ test("product detail sticky CTA stays above the mobile bottom nav and is hidden 
     await expect(bottomNav).toBeHidden();
   }
 });
+
+test("mitra referral generator and member loyalty state stay responsive and honest", async ({
+  page,
+}) => {
+  await page.goto("/mitra-referral");
+  await expect(
+    page.getByRole("heading", { name: /Mitra Referral Baby Shop by Netti/i }),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page, "mitra referral");
+
+  await page.locator("#referral-alias").fill("Bunda_Rina!");
+  await expect(page.locator("#referral-alias")).toHaveValue("bunda_rina");
+  await expect(page.locator("#referral-link")).toHaveValue("https://netti.id/?ref=bunda_rina");
+
+  const copyButton = page.getByRole("button", { name: /Salin tautan/i });
+  await expect(copyButton).toBeEnabled();
+  await expectBoxInViewport(page, copyButton, "referral copy button");
+  const copyBox = await copyButton.boundingBox();
+  expect(copyBox).not.toBeNull();
+  expect(copyBox!.width).toBeGreaterThanOrEqual(44);
+  expect(copyBox!.height).toBeGreaterThanOrEqual(44);
+
+  await expect(page.getByText("Belum tersedia").first()).toBeVisible();
+  await expectNoHorizontalOverflow(page, "mitra referral with generated link");
+
+  await page.goto("/member");
+  await expect(
+    page.getByRole("heading", { name: /Status Poin & Tier Netti Club/i }),
+  ).toBeVisible();
+  const loyaltyPanel = page.locator(".loyalty-availability-panel");
+  await expect(loyaltyPanel).toContainText("belum tersedia");
+  await expect(loyaltyPanel).toContainText("Menunggu endpoint BOS");
+  await expectNoHorizontalOverflow(page, "member loyalty availability");
+});

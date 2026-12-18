@@ -10,7 +10,7 @@ Urutan gate dalam satu job `quality-gate`:
 2. `npm run design:lint` — `aturan/DESIGN.md` (0 errors)
 3. `npm run lint` — 0 warning
 4. `npm run typecheck` — `tsc --noEmit`
-5. `npx vitest run --pool=threads` — 13 file / 69 test
+5. `npx vitest run --pool=threads` — 14 file / 73 test
 6. `npm run build` — Next.js 16.5.1
 7. `npx playwright install --with-deps chromium`
 8. `npm run test:e2e` — Playwright 390×844 & 1440×900 dengan mock BOS lokal (`e2e/mock-bos-server.mjs`) dan env dummy di `playwright.config.ts`
@@ -34,13 +34,13 @@ Env dummy E2E diatur di `playwright.config.ts` (bukan `.env` asli): `NETTI_BOS_A
 ```
 Node engine: `>=24.0.0 <25`.
 
-## Verifikasi lokal (Fase 5)
+## Verifikasi lokal (Fase 7)
 - `npm run design:lint` → 0 errors (8 warning orphaned-tokens).
 - `npm run lint` → lulus.
 - `npm run typecheck` → lulus.
-- `npx vitest run --pool=threads` → 12 files, 66 tests lulus.
-- `npm run build` → sukses.
-- `npm run test:e2e` → 6 passed (mobile-390 + desktop-1440).
+- `npx vitest run --pool=threads` → 14 files, 73 tests lulus.
+- `npm run build` → sukses (33 halaman).
+- `npm run test:e2e` → 8 passed (mobile-390 + desktop-1440).
 
 ## Deployment (mengacu dokumen)
 - Opsi disebut di OPS: Vercel / Cloud Run / reverse proxy. Run lokal: `dev` port 3001 (BOS di 3000).

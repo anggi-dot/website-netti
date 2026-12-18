@@ -23,20 +23,21 @@
 | D-15 | Splash overlay dihapus; React Query hanya di admin Banner CMS; fallback hero WebP; katalog di-cache/dedupe per filter 15s; logo header GPU-only | LCP/CLS/bundle lebih baik tanpa mengorbankan data BOS | `images.unoptimized` tetap aktif sampai semua gambar migrasi ke `next/image`; wildcard remote dihapus |
 | D-16 | Baseline `studio route`/`studio-store.test.ts` diperbaiki; Playwright E2E 390/1440 dengan mock BOS lokal; GitHub Actions gate rilis | Rilis punya gate otomatis dan regresi layout/checkout tertangkap | E2E mock bukan pengganti uji BOS asli; CI belum dieksekusi dari mesin lokal |
 | D-17 | `aturan/DESIGN.md` (designmd YAML tokens + rationale) menjadi sumber token; cleanup upload banner yatim hanya di `public/banners/uploads` dan bukan fallback/shared | Desain dan aset tidak drift; file yatim aman dibersihkan | `design:lint` masuk CI; cleanup best-effort jika BOS list gagal |
-| D-18 | Logo lokal header/footer memakai `next/image`; gambar produk/banner dinamis BOS tetap `<img>` dengan `width`/`height`/`sizes`/`loading="lazy"`; hero LCP `eager` + `fetchPriority="high"` | Optimasi aset aman tanpa memutus URL dinamis BOS | `images.unoptimized: true` dipertahankan; audit chunk Fase 6: 36 chunk / ±1.355 KB total
+| D-18 | Logo lokal header/footer memakai `next/image`; gambar produk/banner dinamis BOS tetap `<img>` dengan `width`/`height`/`sizes`/`loading="lazy"`; hero LCP `eager` + `fetchPriority="high"` | Optimasi aset aman tanpa memutus URL dinamis BOS | `images.unoptimized: true` dipertahankan; audit chunk Fase 6: 36 chunk / ±1.355 KB total |
+| D-19 | Panel `/mitra-referral` + generator tautan (alias regex ketat, tombol salin 44px); `/member` menampilkan unavailable state poin/tier secara jujur; CMS menampilkan status sinkronisasi | Fitur bisnis siap tanpa data fiktif & tetap menunggu kontrak BOS | Ringkasan klik/konversi/komisi dan poin/tier belum diisi sampai endpoint BOS tersedia (lihat `API_CONTRACTS.md` §6) |
 
 ## Status implementasi (per 2026-12-19)
 - ✅ Katalog/produk/keranjang/checkout/lacak, consent, wishlist lokal, legal pages, admin CMS (banner + studio), referral tracking, voucher validation, payment simulator sandbox.
-- 🟡 Referral: baru tracking; wallet/komisi tidak di repo. Member: halaman marketing + env harga; poin tidak di repo.
+- 🟡 Referral: tracking + panel generator tautan sudah ada; ringkasan klik/konversi/saldo komisi menunggu endpoint BOS. Member: halaman informasi + unavailable state poin/tier; data poin/tier menunggu BOS.
 - ⛔ Tidak ada di repo: auth pelanggan (login/password/OTP), 2FA/RBAC admin, loyalty points/tiers, wallet/komisi anti-fraud, admin flash sale khusus.
-- ✅ Kualitas: `design:lint` 0 errors; `tsc --noEmit` lulus; `vitest` (threads) 13 file/69 test lulus; `npm run lint` lulus; `npm run build` sukses; Playwright E2E 6 test lulus (mock BOS, 390×844 & 1440×900).
+- ✅ Kualitas: `design:lint` 0 errors; `tsc --noEmit` lulus; `vitest` (threads) 14 file/73 test lulus; `npm run lint` lulus; `npm run build` sukses (33 halaman); Playwright E2E 8 test lulus (mock BOS, 390×844 & 1440×900).
 
 ## Risiko terbuka
 1. `images.unoptimized: true` dipertahankan (gambar storefront masih `<img>`); wildcard `https://**` sudah dihapus. LCP/CLS/bundle belum diukur di browser nyata/Lighthouse.
 2. `.github/workflows/ci.yml` belum dieksekusi di GitHub dari mesin lokal; Playwright browser diinstall saat CI run.
 3. E2E memakai mock BOS lokal; uji dengan BOS/Midtrans asli tetap ada di `RELEASE_CHECKLIST.md`.
 4. Drift dokumen: TECHNICAL-PLAN menulis Next 16.4.3 (aktual 16.5.1); STYLE menyebut Prisma `WebsiteBanner` (milik BOS).
-5. `.env.example` belum memuat banyak variabel yang dipakai kode (lihat `ENVIRONMENT_MATRIX.md`).
+5. `.env.example` sudah diselaraskan; endpoint BOS untuk loyalty poin/tier dan referral summary belum tersedia sehingga UI memakai unavailable state.
 
 ## Format keputusan baru
 Tambahkan baris tabel + catat perubahan di `../log/PERUBAHAN.md`.

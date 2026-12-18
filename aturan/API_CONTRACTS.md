@@ -1,6 +1,6 @@
 # API CONTRACTS — website_netti
 
-> Diperbarui: 2026-12-16. Semua endpoint BFF berada di `src/app/api/**`.
+> Diperbarui: 2026-12-19. Semua endpoint BFF berada di `src/app/api/**`.
 
 ## 1. Endpoint BFF storefront (`/api/storefront/*`)
 | Method & Path | Fungsi | Rate limit | Catatan |
@@ -39,5 +39,55 @@
 `createOrderRequestSchema` (Zod, strict) **tidak menerima** harga, diskon, total, poin, atau komisi dari klien. Field yang diterima: `requestId` (8–80 alfanumerik/`_-`), `customer{name, whatsapp, address?, city?, postalCode?, notes?}`, `shipping{method: REGULAR|INSTANT|PICKUP, courierCode, serviceName, cost, destinationLatitude?, destinationLongitude?}`, `voucherCode?`, `referralAlias?`, `items[{skuCode, qty 1..99}]` (1–50 item), `legalConsent{termsAccepted:true, privacyAccepted:true, marketingOptIn?, policyVersion?}`.
 Validasi tambahan: alamat ≥5 karakter untuk kurir; PICKUP biaya wajib 0; WA Indonesia `^(?:\+?62|0)8\d{7,13}$`; kode pos 5 digit. Untuk PICKUP, server menulis alamat dari `buildPickupOrderAddress()` (Playforia Lantai 2 + alamat env bila ada) dan mengabaikan alamat klien.
 
-## 6. Rujukan
+## 6. Kontrak BOS yang menunggu (belum diimplementasikan)
+
+Website sudah menampilkan *unavailable state* yang jujur untuk fitur berikut. Jangan mengisi angka poin, tier, klik, konversi, atau saldo komisi di klien sampai endpoint BOS tersedia.
+
+### 6.1 Loyalty / Member Tier
+- **BFF (direncanakan):** `GET /api/storefront/member/loyalty` (membutuhkan identitas pelanggan/sesi akun; saat ini belum ada auth pelanggan).
+- **BOS (dibutuhkan):** `GET /api/storefront/members/me/loyalty` — server-authoritative, rate limit, zero-HPP, tanpa menerima nominal poin dari klien.
+- **Respons tersedia:**
+  ```json
+  {
+    "available": true,
+    "member": {
+      "tierCode": "SILVER",
+      "tierLabel": "Silver",
+      "pointsBalance": 1200,
+      "subscriptionStatus": "ACTIVE",
+      "subscriptionExpiresAt": "2027-01-01T00:00:00.000Z",
+      "history": [
+        { "id": "pt_1", "type": "EARN", "points": 100, "description": "Order ORD-001", "orderNo": "ORD-001", "createdAt": "2026-12-19T00:00:00.000Z" }
+      ]
+    },
+    "syncedAt": "2026-12-19T00:00:00.000Z"
+  }
+  ```
+- **Respons belum tersedia:** `{ "available": false, "code": "BOS_ENDPOINT_NOT_AVAILABLE", "message": "..." }` (HTTP 200 atau 503 yang ditangani UI).
+- **Aturan:** `pointsBalance`/`points` bilangan bulat ≥0; tier hanya dari BOS; riwayat append-only; penukaran poin di checkout hanya jika BOS menyediakan endpoint validasi/penukaran dan wajib dihitung server. Validasi Zod di BFF.
+
+### 6.2 Referral / Affiliate Wallet
+- **BFF (direncanakan):** `GET /api/storefront/referral/summary` (membutuhkan identitas mitra/sesi akun) + `PATCH /api/storefront/referral/alias` bila BOS mengizinkan perubahan alias.
+- **BOS (dibutuhkan):** `GET /api/storefront/referral/me/summary` — agregasi klik, konversi, saldo komisi, dan status pencairan.
+- **Respons tersedia:**
+  ```json
+  {
+    "available": true,
+    "referral": {
+      "alias": "bunda_rina",
+      "clicks": 120,
+      "conversions": 8,
+      "commissionBalanceRp": 240000,
+      "commissionPendingRp": 50000,
+      "payoutStatus": "NOT_REQUESTED",
+      "attributionModel": "LAST_CLICK",
+      "cookieDays": 14
+    },
+    "syncedAt": "2026-12-19T00:00:00.000Z"
+  }
+  ```
+- **Respons belum tersedia:** `{ "available": false, "code": "BOS_ENDPOINT_NOT_AVAILABLE", "message": "..." }`.
+- **Aturan:** alias regex `^[a-z0-9_-]{3,32}$` dinormalisasi NFKC/lowercase; link `https://netti.id/?ref=<alias>`; angka klik/konversi/komisi hanya dari BOS; tidak ada kredit saldo di klien; rate limit & audit disarankan.
+
+## 7. Rujukan
 `src/lib/checkout-schema.ts`, `src/lib/banner-schema.ts`, `src/lib/types.ts`, `ARCHITECTURE.md`, `src/app/api/**/route.ts`.

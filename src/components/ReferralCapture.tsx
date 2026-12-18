@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { normalizeClientReferralAlias } from "@/lib/url-safe";
+import { sanitizeReferralQueryParam } from "@/lib/referral-links";
 
 export const REFERRAL_STORAGE_KEY = "netti_referral_alias_v1";
 
@@ -12,7 +12,8 @@ export function ReferralCapture() {
   const rawRef = searchParams.get("ref");
 
   useEffect(() => {
-    const alias = normalizeClientReferralAlias(rawRef);
+    const alias = sanitizeReferralQueryParam(rawRef);
+    if (!alias) return;
     if (alias.length < 3) return;
 
     try {

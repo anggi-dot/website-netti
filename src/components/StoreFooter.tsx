@@ -82,6 +82,7 @@ export function StoreFooter() {
               <Link href="/legal/refund-policy">Pengiriman &amp; retur</Link>
               <Link href="/daftar">Daftar akun gratis</Link>
               <Link href="/member">Member bulanan</Link>
+              <Link href="/mitra-referral">Mitra referral</Link>
               <Link href="/lacak">Lacak pesanan</Link>
             </nav>
           </div>

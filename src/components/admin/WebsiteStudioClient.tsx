@@ -42,6 +42,7 @@ export function WebsiteStudioClient({ initialConfig }: { initialConfig: WebsiteS
   const [newType, setNewType] = useState<WebsiteSectionType>("PRODUCT_SHELF");
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const [showPreview, setShowPreview] = useState(false);
   const [previewKey, setPreviewKey] = useState(1);
@@ -94,6 +95,7 @@ export function WebsiteStudioClient({ initialConfig }: { initialConfig: WebsiteS
         setPopup(json.config.popupConfig);
       }
       setPreviewKey((k) => k + 1);
+      setLastSavedAt(new Date().toLocaleTimeString("id-ID"));
       toast.success("Perubahan Website Studio tersimpan & langsung aktif di netti.id!");
     } catch {
       toast.error("Koneksi terganggu saat menyimpan.");
@@ -119,6 +121,20 @@ export function WebsiteStudioClient({ initialConfig }: { initialConfig: WebsiteS
           <p className="footer-muted">
             Perubahan di sini hanya memengaruhi tampilan website toko dan tidak menyentuh database kasir/HPP/keuangan ALPOSIA.
           </p>
+          <div
+            className={`cms-sync-status ${saving ? "is-syncing" : lastSavedAt ? "is-ok" : ""}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="cms-sync-dot" aria-hidden="true" />
+            <span>
+              {saving
+                ? "Menyimpan ke config lokal..."
+                : lastSavedAt
+                  ? `Tersimpan ke config lokal (tidak menyentuh BOS) · ${lastSavedAt}`
+                  : "Config lokal terisolasi — tidak memakai koneksi BOS"}
+            </span>
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
