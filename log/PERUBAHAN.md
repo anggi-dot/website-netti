@@ -1,0 +1,183 @@
+# Log Perubahan — website_netti
+
+Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakarta) — ringkasan — file — alasan — verifikasi.
+
+
+
+
+---
+
+## 2026-12-16 — Favicon: latar lingkaran putih (logo pink tetap)
+
+**Oleh:** Agen (sesuai permintaan pengguna)
+
+**Diubah:**
+- `src/app/favicon.ico` (16/32/48) — mark logo resmi di atas **lingkaran putih**; luar lingkaran transparan.
+- `src/app/icon.png` (512) — idem.
+- `public/favicon-32x32.png` (32) — idem.
+- `aturan/MEDIA_ASSET_OPTIMIZATION.md` — kebijakan ikon diperbarui (favicon berlatar lingkaran putih).
+- Ikon Apple/PWA tetap latar putih opak (tidak diubah).
+
+**Verifikasi:**
+- Endpoint dev server 200 dan ukuran byte sesuai file baru: `/favicon.ico` 3987 B, `/favicon-32x32.png` 1250 B, `/icon.png` 61310 B.
+- Diperiksa visual: garis pink logo di atas lingkaran putih.
+
+**Status:** Selesai.
+---
+
+## 2026-12-16 — Ganti favicon/ikon: hapus latar lingkaran pink, pakai mark logo resmi
+
+**Oleh:** Agen (sesuai permintaan pengguna)
+
+**Diubah:**
+- `src/app/favicon.ico` — dibuat ulang (ICO 16/32/48) dari mark logo resmi, latar transparan, tanpa lingkaran pink.
+- `src/app/icon.png` (512) — mark logo di latar transparan.
+- `public/favicon-32x32.png` (32) — mark logo di latar transparan.
+- `src/app/apple-icon.png` (180), `public/apple-touch-icon.png` (180) — mark logo di latar putih opak.
+- `public/icons/icon-192.png`, `public/icons/icon-512.png` — mark logo di latar putih opak.
+- `aturan/MEDIA_ASSET_OPTIMIZATION.md` — menambahkan bagian kebijakan ikon & favicon.
+
+**Sumber desain:** `public/brand/netti-logo-rect.png` (mark ibu–anak, garis pink). Tidak ada perubahan kode; `layout.tsx`/`manifest.ts` tetap memakai path yang sama.
+
+**Verifikasi:**
+- Semua endpoint ikon di dev server (port 3001) merespons 200 dengan ukuran byte sesuai file baru (`/favicon.ico`, `/favicon-32x32.png`, `/icons/icon-192.png`, `/icons/icon-512.png`, `/apple-touch-icon.png`, `/icon.png`).
+- Ikon baru diperiksa visual: garis pink di latar transparan/putih, tanpa lingkaran pink.
+
+**Status:** Selesai.
+---
+
+## 2026-12-16 — Aturan untuk AI lain: wajib baca folder `aturan/` dahulu
+
+**Oleh:** Agen (sesuai permintaan pengguna)
+
+**Dibuat:**
+- [`aturan/PROMPT-AI-LAIN.md`](../aturan/PROMPT-AI-LAIN.md) — aturan + template prompt (Indonesia & English) agar AI lain wajib membaca folder `aturan/` terlebih dahulu.
+
+**Diubah:**
+- [`aturan/README.md`](../aturan/README.md) — callout "WAJIB UNTUK SEMUA AI — BACA FOLDER aturan/ DAHULU" di bagian atas + tautan ke PROMPT-AI-LAIN.md.
+- [`aturan/AGENTS.md`](../aturan/AGENTS.md) — bagian 0: kewajiban semua AI membaca `aturan/` dahulu, urutan baca, dan tautan ke template prompt.
+- `log/PERUBAHAN.md` — entri ini (sekaligus merapikan separator `---` ganda).
+
+**Verifikasi:**
+- File baru & perubahan ditulis; judul/bagian dicek ulang.
+- Tidak ada file di luar `aturan/`/`log/` yang diubah.
+
+**Status:** Selesai.
+---
+
+## 2026-12-16 — Memindahkan seluruh dokumen .md proyek ke `aturan/` & menggabungkan duplikat
+
+**Oleh:** Agen (sesuai permintaan pengguna)
+
+**Dipindahkan & digabung:**
+- `DESIGN.md` + `STYLE.md` (root) → digabung menjadi [`aturan/STYLE.md`](../aturan/STYLE.md) lengkap (deduplikasi; semua aturan asli dipertahankan).
+- `AGENTS.md` (root) → aturan Next.js digabung ke [`aturan/AGENTS.md`](../aturan/AGENTS.md) bagian 6.
+- `README.md` (root) → cara menjalankan lokal digabung ke [`aturan/README.md`](../aturan/README.md).
+- `docs/TECHNICAL-PLAN.md` → dilampirkan (sebagai arsip) ke [`aturan/ARCHITECTURE.md`](../aturan/ARCHITECTURE.md).
+- `SECURITY-ISOLATION-RUNBOOK.md` → dilampirkan ke [`aturan/SECURITY.md`](../aturan/SECURITY.md).
+- `OPERATIONS-SPEND-ALERTS.md` → dipindahkan menjadi [`aturan/OPERATIONS-SPEND-ALERTS.md`](../aturan/OPERATIONS-SPEND-ALERTS.md).
+
+**Dihapus dari root/docs:**
+- `AGENTS.md`, `DESIGN.md`, `OPERATIONS-SPEND-ALERTS.md`, `README.md`, `SECURITY-ISOLATION-RUNBOOK.md`, `STYLE.md`, `docs/TECHNICAL-PLAN.md`, dan folder `docs/` (kosong).
+
+**Dipertahankan di luar `aturan/`:**
+- `log/PERUBAHAN.md` — log perubahan (sesuai permintaan awal).
+- `.agents/skills/sea-ecommerce-ui/SKILL.md` — definisi skill yang dibaca harness; tidak dipindahkan agar skill tidak rusak (bukan dokumen proyek).
+
+**Lain-lain:**
+- Referensi antar-dokumen di `aturan/` diperbarui ke nama file internal (tidak lagi menunjuk `../DESIGN.md`, `../docs/...`, dll.).
+- `aturan/README.md` mencatat asal penggabungan tiap dokumen.
+- Catatan: `next dev` dapat membuat ulang `AGENTS.md` di root (perilaku bawaan Next); isinya cermin aturan di `aturan/AGENTS.md`.
+
+**Verifikasi:**
+- Daftar `.md` di luar `aturan/` (di luar node_modules/.next/.git): hanya `log/PERUBAHAN.md` dan `.agents/skills/sea-ecommerce-ui/SKILL.md`.
+- Jumlah file di `aturan/`: 42 (40 dokumen + README + OPERATIONS-SPEND-ALERTS).
+- `docs/` sudah dihapus; `git status --short` akan menunjukkan file root terhapus + folder `aturan/` & `log/` (untracked sebelumnya).
+
+**Status:** Selesai.
+
+---
+## 2026-12-16 — Dokumentasi aturan lengkap (40 file) & deduplikasi
+
+**Oleh:** Agen (sesuai permintaan pengguna)
+
+**Dibuat di `aturan/`:**
+- 40 file dokumentasi dari hasil analisis, sesuai 5 kategori permintaan:
+  - Fondasi & Teknis Umum (15): ARCHITECTURE, CHANGELOG, STATE_AND_DECISIONS, STYLE, AGENTS, HANDOFF_PROTOCOL, DATABASE_SCHEMA, API_CONTRACTS, ENVIRONMENT_MATRIX, PERFORMANCE_BUDGET, CICD, TESTING, DEBUG_PLAYBOOK, ERROR_CODES, RELEASE_CHECKLIST.
+  - Integrasi ALPOSIA & Omnichannel (5): ALPOSIA_BRIDGE_SYNC, CATALOG_AND_SKU_MAPPING, STOCK_BUFFER_AND_RESERVATION, ORDER_WEBHOOK_AND_STATUS, STORE_PICKUP_AND_BITESHIP.
+  - Storefront, Checkout, Pembayaran & Loyalitas (6): STOREFRONT_UX_AND_LOADING, CHECKOUT_AND_MIDTRANS_NON_COD, AFFILIATE_REFERRAL_WALLET, LOYALTY_POINTS_AND_TIERS, PROMO_DISCOUNT_AND_VOUCHER, CUSTOMER_ACCOUNT_AND_HISTORY.
+  - Admin Panel & CMS (5): ADMIN_CMS_ROLES, BANNER_AND_SLIDER_MANAGER, LAYOUT_AND_SECTION_BUILDER, FLASH_SALE_AND_CAMPAIGN_ADMIN, MEDIA_ASSET_OPTIMIZATION.
+  - Keamanan (9): SECURITY, CUSTOMER_AUTH_AND_SESSION_SECURITY, ADMIN_2FA_AND_RBAC_SECURITY, MIDTRANS_AND_BITESHIP_WEBHOOK_SECURITY, ALPOSIA_SYNC_SIGNATURE_SECURITY, WALLET_AND_POINTS_ANTI_FRAUD, UPLOAD_AND_XSS_CSP_SECURITY, CHECKOUT_PRICE_TAMPER_GUARD, RATE_LIMIT_AND_BOT_PROTECTION.
+- `aturan/README.md` — indeks seluruh dokumen + label status (✅/🟡/⛔).
+
+**Dihapus (deduplikasi):**
+- `aturan/ANALISIS-WORKSPACE.md` — isi dilebur ke ARCHITECTURE, STATE_AND_DECISIONS, API_CONTRACTS, SECURITY, TESTING, dll.
+- `aturan/ATURAN-KERJA.md` — isi dilebur ke AGENTS.md, HANDOFF_PROTOCOL.md, STYLE.md.
+- Catatan: `aturan/CHANGELOG.md` hanya penunjuk ke log ini (tidak menggandakan entri); `aturan/STYLE.md` ringkasan dari root `STYLE.md`/`DESIGN.md`.
+
+**Fakta yang ditandai belum ada di repo:** auth pelanggan, 2FA/RBAC admin, loyalty points/tiers, wallet/komisi anti-fraud, modul admin flash sale. Webhook nyata Midtrans/Biteship & DB dikelola Netti BOS.
+
+**Verifikasi:**
+- Semua file ditulis & dihitung ulang: 40 file sesuai daftar + `README.md` (41 file) di `aturan/`.
+- File duplikat di `aturan/` dihapus; `git status` diverifikasi.
+
+**Status:** Selesai.
+
+---
+
+## 2026-12-16 — Analisis awal workspace & penyiapan folder aturan/log
+
+**Oleh:** Agen (sesuai permintaan pengguna)
+
+**Dibuat:**
+- `aturan/` — folder hasil analisis dan aturan kerja
+- `aturan/ANALISIS-WORKSPACE.md` — analisis lengkap workspace (arsitektur, stack, struktur, keamanan, desain, temuan verifikasi, rekomendasi)
+- `aturan/ATURAN-KERJA.md` — aturan kerja turunan dari dokumen proyek + aturan penggunaan folder `aturan/` & `log/`
+- `log/` — folder pencatatan perubahan
+- `log/PERUBAHAN.md` — file log ini
+
+**Dihapus:**
+- `tsconfig.tsbuildinfo` (726 KB) — cache incremental TypeScript, sudah gitignored, dapat dibuat ulang otomatis. Alasan: file tidak perlu.
+- `.env` (487 B) — salinan placeholder lama dari `.env.example` (`change-me-storefront-key`, `change-me-hmac-secret`, tanpa variabel Midtrans). `.env.local` sudah berisi konfigurasi nyata dan dibaca lebih dulu oleh Next.js. Alasan: duplikat tidak terpakai.
+
+**Tidak dihapus (dipertahankan):**
+- `.env.local` & `.env.example` — konfigurasi lokal aktif dan contoh terdokumentasi.
+- `.next/`, `node_modules/`, `next-env.d.ts` — cache/dependency/tipe yang diregenerasi tetapi dipakai runtime & build.
+- `public/banners/*`, logo, ikon, halaman legal — direferensikan kode/UI.
+
+**Temuan penting saat analisis (belum diperbaiki, di luar cakupan tugas):**
+- `npx tsc --noEmit` gagal 3 error tipe:
+  - `src/app/api/admin/website/studio/route.ts:59` — `captureServerError("admin_studio_put", err)` memakai 2 argumen; signature meminta 1 objek.
+  - `src/lib/studio-store.test.ts` — impor `DEFAULT_STUDIO_CONFIG` yang tidak ada dan field `welcomeCtaUrl` (seharusnya `welcomeModalCtaUrl`).
+- `vitest run` (`--pool=threads`): 33 lulus, 3 gagal dari 36 test; semua kegagalan di `studio-store.test.ts` karena ekspektasi test basi.
+- `npm run lint` dan `npm run build` belum dijalankan.
+
+**Verifikasi:**
+- `git status` sebelum perubahan: bersih.
+- File yang dihapus semuanya berstatus ignored (bukan bagian repo terlacak), sehingga tidak menimbulkan diff git.
+- Struktur folder & isi file diverifikasi dengan pembacaan ulang setelah penulisan.
+
+**Status:** Selesai (analisis + folder + log); temuan tsc/test tercatat untuk tindak lanjut.
+
+---
+
+## Cara Menambah Entri
+
+Salin template berikut di bagian paling atas (setelah baris pemisah) agar entri terbaru terlihat lebih dulu:
+
+```markdown
+## YYYY-MM-DD — <ringkasan singkat>
+
+**Oleh:** <nama/agen>
+
+**Diubah:**
+- `path/file` — <apa & kenapa>
+
+**Dihapus:**
+- `path/file` — <alasan>
+
+**Verifikasi:**
+- <perintah> → <hasil>
+
+**Status:** <Selesai / Sebagian / Gagal>
+```

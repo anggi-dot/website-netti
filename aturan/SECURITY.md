@@ -1,10 +1,54 @@
-# Panduan Isolasi Keamanan Website `netti.id` vs ALPOSIA (`netti-bos`)
+# SECURITY — website_netti
+
+> Status: ✅ Kontrol utama terpasang di kode. Diperbarui: 2026-12-16. Sumber: `src/lib/security.ts`, `auth-security.ts`, `rate-limit.ts`, `error-tracker.ts`, `next.config.ts`, dan lampiran "Panduan Isolasi Keamanan Lengkap" di bawah.
+
+## Model ancaman & batas kepercayaan
+- Browser **tidak tepercaya**; semua harga/diskon/total/stok diputuskan BOS.
+- Website **tidak punya akses DB POS**; data lewat BOS API dengan key + HMAC.
+- Admin CMS menggunakan secret terpisah dari ALPOSIA (`WEBSITE_ADMIN_API_SECRET`).
+- Rahasia server-only tidak pernah dikirim ke klien (`NEXT_PUBLIC_` hanya info publik).
+
+## Kontrol yang terpasang
+| Area | Kontrol |
+|---|---|
+| Secret & kripto | CSPRNG token, `timingSafeStringEqual` (SHA-256 + timingSafeEqual), HMAC-SHA256 request, verifikasi webhook Midtrans SHA-512, max drift 300s |
+| Input | Zod `.strict()`, `parseSafeJsonBody` batas ukuran, deteksi prototype pollution (`__proto__`, `constructor`, `prototype`), regex linear-time (anti ReDoS) |
+| URL | `sanitizeClientHref`, `sanitizeImageUrl`, `resolveSafeRedirectTarget` (tolak `//`, backslash, `javascript:`, `data:`, control char) |
+| Admin | Cookie `netti_admin_session` HttpOnly/SameSite=Lax/Secure(prod), HMAC, TTL 8 jam, role ADMIN; fail-closed di production / `REQUIRE_ADMIN_AUTH`; rate limit login |
+| Rate limit | 10 bucket, identitas klien aman terhadap spoof XFF, Upstash + failover memory |
+| Header | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, CSP `frame-ancestors 'self'`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` |
+| Upload | Auth admin, rate limit, Sharp verifikasi format, batas 5 MB & 25M piksel, resize, WebP, nama acak |
+| Error | `captureServerError` meredaksi key sensitif (secret/token/cookie/signature/whatsapp/email/address/card/cvv…); webhook HTTPS |
+| Data | Zero-HPP DTO; fail-closed; legal consent + versi kebijakan; cookie referral HttpOnly 14 hari |
+| DB | Role `netti_web_app` least-privilege, tanpa akses tabel sensitif; stok atomik + ledger |
+
+## Yang belum / keterbatasan
+- CSP hanya `frame-ancestors`; belum ada CSP penuh (script/style/img/frame).
+- Admin belum 2FA, belum RBAC multi-pengguna, belum audit log server-side.
+- Pelanggan belum punya autentikasi/sesi.
+- `images.remotePatterns` menerima semua `https://**`; `unoptimized: true`.
+- Dev tanpa `WEBSITE_ADMIN_API_SECRET` mengizinkan akses admin (fail-open di non-production) — jangan diekspos ke jaringan.
+- Tidak ada manajemen/pencabutan sesi (cookie valid sampai exp).
+- `npm run check` belum hijau (3 error tsc) — risiko regresi.
+
+## Aturan keamanan
+- Jangan melemahkan validasi/otosentikasi tanpa keputusan & catatan.
+- Rahasia tidak ditulis di dokumen/log; gunakan placeholder.
+- Setiap celah: perbaiki + tambah test regresi + catat di `../log/PERUBAHAN.md`.
+- Detail per topik ada di file-file keamanan lain di folder ini.
+
+
+---
+
+## Lampiran: Panduan Isolasi Keamanan Website netti.id vs ALPOSIA (netti-bos)
+
+> Dipindahkan dari `SECURITY-ISOLATION-RUNBOOK.md` ke lampiran ini pada 2026-12-16. Detail skema & operasionalnya juga dirujuk di `DATABASE_SCHEMA.md`, `STOCK_BUFFER_AND_RESERVATION.md`, dan `RELEASE_CHECKLIST.md`.
 
 Dokumen ini menjelaskan arsitektur isolasi antara storefront publik **`netti.id`** (`website_netti`) dengan aplikasi ERP/POS internal **ALPOSIA** (`netti-bos`), sesuai 5 pilar keamanan:
 
 ---
 
-## 1. Pemisahan Aplikasi & CMS Admin (Zero Blast Radius ke ALPOSIA)
+### 1. Pemisahan Aplikasi & CMS Admin (Zero Blast Radius ke ALPOSIA)
 - **Website Studio CMS** (pengaturan urutan section beranda, gradasi desktop, pop-up promo, dan banner editable) dipisahkan sepenuhnya ke proyek **`website_netti`**:
   - Layout & Pop-up Studio: `/admin/website/studio`
   - Banner Editable (Sharp WebP + Jadwal): `/admin/website/banners`
@@ -15,7 +59,7 @@ Dokumen ini menjelaskan arsitektur isolasi antara storefront publik **`netti.id`
 
 ---
 
-## 2. Pemisahan Hak Akses Database (PostgreSQL Least-Privilege RBAC)
+### 2. Pemisahan Hak Akses Database (PostgreSQL Least-Privilege RBAC)
 Dipisah menjadi 2 skrip SQL idempoten (prinsip *separation of duties* antara DBA superuser dan owner aplikasi):
 1. `e:\Alposia\netti-bos\prisma\sql\01-superuser-roles-and-limits.sql` — dijalankan sekali sebagai superuser (`postgres`) untuk membuat role `netti_web_app` & `netti_backup_ro` beserta `CONNECTION LIMIT` dan timeout.
 2. `e:\Alposia\netti-bos\prisma\sql\02-schema-isolation-atomic-locking-indexes.sql` — dijalankan oleh owner database (`DATABASE_URL` / Prisma) untuk membuat schema `website_cms`, view aman `public_catalog_v`, fungsi locking stok atomik, constraint non-negatif, indeks, dan grant least-privilege otomatis.
@@ -36,7 +80,7 @@ ALTER ROLE netti_backup_ro WITH LOGIN PASSWORD '<ganti-password-acak-kuat-32-kar
 
 ---
 
-## 3. Locking Stok Atomik (`SELECT ... FOR UPDATE` + Idempotency)
+### 3. Locking Stok Atomik (`SELECT ... FOR UPDATE` + Idempotency)
 Mencegah *overselling* ketika pembeli di `netti.id` melakukan checkout bersamaan dengan transaksi kasir ALPOSIA di toko:
 
 - **Invariant Engine:** Constraint `chk_stock_balance_non_negative CHECK ("quantity" >= 0)` pada `public."StockBalance"`.
@@ -58,7 +102,7 @@ Mencegah *overselling* ketika pembeli di `netti.id` melakukan checkout bersamaan
 
 ---
 
-## 4. Indeks Performa & Pembatasan Koneksi
+### 4. Indeks Performa & Pembatasan Koneksi
 - Covering index `idx_stock_balance_sku_loc_qty` (`"skuId", "locationId" INCLUDE ("quantity")`) untuk cek stok & lock cepat.
 - Indeks katalog & harga `idx_product_sale_status_cat_brand`, `idx_sku_product_lifecycle`, `idx_price_record_sku_channel_eff`.
 - Indeks banner & kepatuhan `idx_website_banner_active_pos_order`, `idx_legal_acceptance_order_policy`, `idx_stock_res_ledger_sku_status`.
@@ -66,7 +110,7 @@ Mencegah *overselling* ketika pembeli di `netti.id` melakukan checkout bersamaan
 
 ---
 
-## 5. Pencadangan & Pemulihan Offline (`pg_dump` + SHA-256)
+### 5. Pencadangan & Pemulihan Offline (`pg_dump` + SHA-256)
 Skrip berada di `e:\Alposia\netti-bos\scripts\`:
 
 ### A. Jalankan Backup Offline (kompresi custom level 9 + verifikasi TOC + SHA-256)

@@ -1,4 +1,62 @@
-# Rencana Teknis Storefront — Baby Shop by Netti (`website_netti`)
+# ARCHITECTURE — website_netti
+
+> Status: ✅ Arsitektur sudah terpasang di repo.
+> Diperbarui: 2026-12-16
+
+## Identitas
+Storefront D2C **Baby Shop by Netti** (`netti.id`, tagline "Caring for Every Step"). Repo terpisah dari ERP/POS **Netti BOS / ALPOSIA** (`netti-bos`). Tidak ada akses langsung ke database PostgreSQL POS.
+
+## Stack aktual
+- Next.js **16.5.1** App Router, React **19.2.0**, TypeScript strict.
+- Node `>=24 <25`, port dev **3001** (BOS di 3000).
+- Tanpa Tailwind: CSS global + design tokens di `src/app/globals.css`.
+- Font `@fontsource/plus-jakarta-sans`, ikon `@phosphor-icons/react` via `StoreIcons.tsx`.
+- `motion` + `sonner` + `canvas-confetti` (dynamic import), `@tanstack/react-query`, `react-hook-form` + `zod`.
+- `@upstash/ratelimit` + `@upstash/redis`, `sharp`, `vitest`, ESLint 9.
+
+## Alur data
+```text
+Browser
+  │ fetch /api/storefront/* atau Server Component
+  ▼
+Next.js (website_netti) ── src/lib/bos-client.ts (server-only)
+  │ X-Storefront-Key + HMAC-SHA256 (POST/PATCH) + X-Idempotency-Key
+  ▼
+Netti BOS / ALPOSIA (/api/storefront/*)
+```
+
+## Batas modul
+| Lapisan | Lokasi | Tanggung jawab |
+|---|---|---|
+| Halaman publik | `src/app/` (katalog, produk, keranjang, checkout, lacak, legal, dll.) | UI & fetching |
+| Admin CMS | `src/app/admin/*`, `src/app/api/admin/*` | Login admin, Banner CMS, Website Studio |
+| BFF storefront | `src/app/api/storefront/*` | Proxy tervalidasi ke BOS, rate limit, mapping error |
+| Klien BOS | `src/lib/bos-client.ts` | HTTP + HMAC, timeout, DTO mapping zero-HPP |
+| Validasi/keamanan | `security.ts`, `auth-security.ts`, `rate-limit.ts`, `consent-gate.ts`, `url-safe.ts`, skema `*-schema.ts` | Validasi, auth, proteksi |
+| Data config lokal | `data/website-studio-config.json` (runtime) | Layout & popup CMS, tulis atomik |
+| Media | `public/banners/uploads/` | Hasil upload Sharp (WebP/PNG) |
+
+## Prinsip arsitektur (terkunci)
+1. **Server-side secret isolation** — rahasia hanya di server; tidak pernah `NEXT_PUBLIC_`.
+2. **Zero HPP leak** — DTO mapper eksplisit; `hpp`, `costRecord`, `margin`, `supplier` tidak diteruskan.
+3. **Fail-closed** — BOS error/kosong → 503, tanpa data/transaksi palsu.
+4. **Idempotensi order** — `requestId` UUID + `X-Idempotency-Key`.
+5. **Zero data fiktif** — tanpa rating/ulasan/terjual/diskon palsu.
+6. **Admin terisolasi** — CMS & login admin di repo ini, BOS hanya tautan keluar.
+7. **Validasi ketat** — Zod, anti prototype pollution, batas ukuran body, URL ber-allowlist.
+
+## Yang BUKAN tanggung jawab repo ini
+Harga/discount/total authoritative, stok, pembayaran Midtrans, ongkir Biteship, database POS, dan webhook nyata ada di **Netti BOS**. Repo ini memanggil/meneruskan dan memvalidasi.
+
+## Rujukan
+`ARCHITECTURE.md` (dokumen ini + lampiran rencana teknis), `SECURITY.md`, `src/lib/bos-client.ts`, `src/app/api/**`, `next.config.ts`.
+
+
+---
+
+## Lampiran: Rencana Teknis Asli (v1.0, 25 Nov 2026)
+
+> Dipindahkan dari `docs/TECHNICAL-PLAN.md` ke lampiran ini pada 2026-12-16. Dipertahankan sebagai arsip sejarah; beberapa detail sudah drift dari kode aktual (mis. Next.js 16.4.3 → aktual 16.5.1, struktur direktori belum mencakup halaman/admin baru). Untuk kondisi aktual, utamakan bagian utama dokumen ini, `API_CONTRACTS.md`, dan `STATE_AND_DECISIONS.md`.
 
 **Versi:** 1.0 (MVP Fase 1)  
 **Tanggal:** 25 November 2026  
@@ -10,7 +68,7 @@
 
 ---
 
-## 1. Arsitektur Aplikasi & Pemisahan Domain
+### 1. Arsitektur Aplikasi & Pemisahan Domain
 
 Storefront berada di repository terpisah (`e:\website_netti`) dan **tidak pernah mengakses database PostgreSQL POS secara langsung**. Seluruh komunikasi data dilakukan dari sisi server (Next.js Route Handlers / Server Components) ke **Website Connector REST API** di Netti BOS.
 
@@ -30,7 +88,7 @@ flowchart LR
 
 ---
 
-## 2. Tech Stack (Selaras Ekosistem Netti BOS)
+### 2. Tech Stack (Selaras Ekosistem Netti BOS)
 
 - **Framework:** Next.js `16.4.3` (App Router, TypeScript strict)
 - **UI Library:** React `19.2.0`
@@ -41,7 +99,7 @@ flowchart LR
 
 ---
 
-## 3. Struktur Direktori
+### 3. Struktur Direktori
 
 ```text
 website_netti/
@@ -94,7 +152,7 @@ website_netti/
 
 ---
 
-## 4. Kontrak Integrasi API (Website ↔ Netti BOS)
+### 4. Kontrak Integrasi API (Website ↔ Netti BOS)
 
 | Endpoint BFF Storefront | Endpoint Target di Netti BOS | Auth & Keamanan |
 |---|---|---|
@@ -113,7 +171,7 @@ Untuk setiap permintaan tulis (`POST`):
 
 ---
 
-## 5. Rencana Tahap Selanjutnya (Setelah Scaffold Tahap 2)
+### 5. Rencana Tahap Selanjutnya (Setelah Scaffold Tahap 2)
 
 1. **Tahap 1 di `e:\Netti\netti-bos`:** Implementasi 6 endpoint `/api/storefront/*` di Netti BOS beserta unit & integration test (0 kebocoran HPP, 0 oversell, validasi `evaluateChannelPriceFloor`, reservasi stok `UTM`).
 2. **Integrasi Sandbox (Tahap 2 → 3):** Hubungkan `.env.local` di `website_netti` ke `http://127.0.0.1:3000` (Netti BOS lokal) dan uji alur penuh: Katalog → Detail Produk → Keranjang → Ongkir (Reguler/Instan/Pickup) → Guest Checkout → Webhook Sandbox Payment Gateway → Lacak Pesanan.
