@@ -5,6 +5,31 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 1: Keamanan Upload Banner & Auth Admin Fail-Closed
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `fix/upload-security` (dari `main`, belum di-push)
+
+**Diubah:**
+- `src/app/api/admin/website/banners/upload/route.ts` — guard `Content-Length` (maks 5 MB + 512 KB overhead) sebelum `request.formData()`, error multipart `INVALID_MULTIPART` tanpa stack trace, cek ukuran file sebelum buffer, `limitInputPixels` 25 MP, pemetaan `IMAGE_TOO_LARGE`, validasi path output tetap di `public/banners/uploads`, dan parameter batas untuk jalur `removeWhiteBg`.
+- `src/lib/logo-transparent.ts` — Sharp memakai `limitInputPixels`, resize output maks 1600×760/900×600, kompresi PNG optimal, downscale/palette fallback hingga output ≤2 MB.
+- `src/lib/banner-schema.ts` — konstanta batas upload bersama (MIME JPG/PNG/WebP, 5 MB, 25 MP, batas request).
+- `src/lib/banner-upload.ts` (baru) — preflight klien yang dapat diuji (MIME tanpa SVG, file kosong, ukuran).
+- `src/components/admin/BannerCmsClient.tsx` — preflight sebelum request upload.
+- `src/lib/auth-security.ts`, `src/lib/security.ts` — admin/upload fail-closed bila `WEBSITE_ADMIN_API_SECRET` tidak diset, termasuk development; `isAdminAuthRequired()` always true.
+- `src/app/api/admin/auth/session/route.ts` — login tanpa secret mengembalikan 503 `AUTH_NOT_CONFIGURED` (bukan bypass dev).
+- `src/lib/upload-security.test.ts` (baru), `src/lib/admin-auth-route.test.ts` (baru), `src/lib/auth-security.test.ts` — test regresi upload, path traversal, MIME palsu, >25 MP, `removeWhiteBg`, preflight, dan auth fail-closed.
+- `vitest.config.ts` (baru) — alias `@` untuk test integration route.
+- Dokumen `aturan/` terkait: `SECURITY.md`, `ADMIN_CMS_ROLES.md`, `ADMIN_2FA_AND_RBAC_SECURITY.md`, `UPLOAD_AND_XSS_CSP_SECURITY.md`, `MEDIA_ASSET_OPTIMIZATION.md`, `PERFORMANCE_BUDGET.md`, `DEBUG_PLAYBOOK.md`, `RELEASE_CHECKLIST.md`, `ENVIRONMENT_MATRIX.md`, `TESTING.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi:**
+- `npm run lint` → exit 0, 0 warning.
+- `npx vitest run --pool=threads` → Test Files `1 failed | 7 passed (8)`; Tests `3 failed | 51 passed (54)`. Semua test baru lulus (upload 16/16; auth 9/9 termasuk route login); 3 kegagalan hanya baseline `src/lib/studio-store.test.ts` yang sengaja belum diperbaiki (Fase 4).
+- `npm run typecheck` → 3 error baseline `studio/store` saja; tidak ada error tsc baru di luar baseline. `npm run build` belum dijalankan (Fase 4).
+
+**Status:** Selesai Fase 1; menunggu persetujuan Fase 2.
+
 ---
 
 ## 2026-12-16 — Favicon: latar lingkaran putih (logo pink tetap)

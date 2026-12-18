@@ -6,7 +6,7 @@
 - Secret bersama `WEBSITE_ADMIN_API_SECRET`; login via `POST /api/admin/auth/session`.
 - Cookie `netti_admin_session`: base64url payload `{ role: "ADMIN", exp }` + HMAC-SHA256; HttpOnly, SameSite=Lax, Secure di production; TTL 8 jam.
 - `verifyAdminRequest` menerima cookie atau header `x-admin-secret` / `Authorization: Bearer <secret>`.
-- Fail-closed di production / `REQUIRE_ADMIN_AUTH=true` bila secret tidak diset; fail-open di dev tanpa secret.
+- Fail-closed di semua environment bila secret tidak diset; tidak ada bypass development.
 - Rate limit login `admin_auth` 8/60s; redirect login anti open-redirect.
 - Semua admin memakai role tunggal `ADMIN`; tidak ada pemisahan izin.
 

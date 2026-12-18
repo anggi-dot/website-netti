@@ -29,6 +29,7 @@ import {
   type WebsiteBannerFormValues,
   type WebsiteBannerPosition,
 } from "@/lib/banner-schema";
+import { validateBannerUploadFile } from "@/lib/banner-upload";
 
 const QUERY_KEY = ["admin-website-banners"] as const;
 
@@ -267,6 +268,13 @@ export function BannerCmsClient({
 
   async function handleFileUpload(variant: "desktop" | "mobile", file: File | null) {
     if (!file) return;
+
+    const preflight = validateBannerUploadFile(file);
+    if (!preflight.ok) {
+      toast.error(preflight.message);
+      return;
+    }
+
     setUploadingVariant(variant);
     try {
       const fd = new FormData();

@@ -81,9 +81,9 @@ function getAdminSigningSecret(): string {
 }
 
 export function isAdminAuthRequired(): boolean {
-  if (process.env.NODE_ENV === "production") return true;
-  if (process.env.REQUIRE_ADMIN_AUTH?.trim().toLowerCase() === "true") return true;
-  return Boolean(getAdminSigningSecret());
+  // Admin auth is always required: without a configured secret every admin
+  // request/page must fail closed, including in development where dev binds 0.0.0.0.
+  return true;
 }
 
 /**
@@ -165,7 +165,7 @@ export function extractCookieValue(
  * Accepts either:
  *  1) Signed HttpOnly `netti_admin_session` cookie (preferred for browser CMS UI), OR
  *  2) Constant-time `x-admin-secret` / `Authorization: Bearer <secret>` header (for automation/scripts).
- * Always fails closed in production or whenever WEBSITE_ADMIN_API_SECRET / REQUIRE_ADMIN_AUTH is active.
+ * Always fails closed when WEBSITE_ADMIN_API_SECRET is not configured, in every environment.
  */
 export function verifyAdminRequest(request: Request): {
   authorized: boolean;
@@ -174,13 +174,10 @@ export function verifyAdminRequest(request: Request): {
   const secret = getAdminSigningSecret();
 
   if (!secret) {
-    if (process.env.NODE_ENV === "production" || process.env.REQUIRE_ADMIN_AUTH?.trim().toLowerCase() === "true") {
-      return {
-        authorized: false,
-        reason: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi untuk mengakses area admin.",
-      };
-    }
-    return { authorized: true };
+    return {
+      authorized: false,
+      reason: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi untuk mengakses area admin.",
+    };
   }
 
   // 1. Check signed HttpOnly admin session cookie
@@ -216,13 +213,10 @@ export function verifyAdminCookieValue(cookieValue: string | null | undefined): 
 } {
   const secret = getAdminSigningSecret();
   if (!secret) {
-    if (process.env.NODE_ENV === "production" || process.env.REQUIRE_ADMIN_AUTH?.trim().toLowerCase() === "true") {
-      return {
-        authorized: false,
-        reason: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi untuk mengakses area admin.",
-      };
-    }
-    return { authorized: true };
+    return {
+      authorized: false,
+      reason: "WEBSITE_ADMIN_API_SECRET wajib dikonfigurasi untuk mengakses area admin.",
+    };
   }
   const check = verifyAdminSessionToken(secret, cookieValue);
   return { authorized: check.valid, reason: check.reason };

@@ -1,6 +1,6 @@
 # SECURITY — website_netti
 
-> Status: ✅ Kontrol utama terpasang di kode. Diperbarui: 2026-12-16. Sumber: `src/lib/security.ts`, `auth-security.ts`, `rate-limit.ts`, `error-tracker.ts`, `next.config.ts`, dan lampiran "Panduan Isolasi Keamanan Lengkap" di bawah.
+> Status: ✅ Kontrol utama terpasang di kode. Diperbarui: 2026-12-19. Sumber: `src/lib/security.ts`, `auth-security.ts`, `rate-limit.ts`, `error-tracker.ts`, `next.config.ts`, dan lampiran "Panduan Isolasi Keamanan Lengkap" di bawah.
 
 ## Model ancaman & batas kepercayaan
 - Browser **tidak tepercaya**; semua harga/diskon/total/stok diputuskan BOS.
@@ -14,10 +14,10 @@
 | Secret & kripto | CSPRNG token, `timingSafeStringEqual` (SHA-256 + timingSafeEqual), HMAC-SHA256 request, verifikasi webhook Midtrans SHA-512, max drift 300s |
 | Input | Zod `.strict()`, `parseSafeJsonBody` batas ukuran, deteksi prototype pollution (`__proto__`, `constructor`, `prototype`), regex linear-time (anti ReDoS) |
 | URL | `sanitizeClientHref`, `sanitizeImageUrl`, `resolveSafeRedirectTarget` (tolak `//`, backslash, `javascript:`, `data:`, control char) |
-| Admin | Cookie `netti_admin_session` HttpOnly/SameSite=Lax/Secure(prod), HMAC, TTL 8 jam, role ADMIN; fail-closed di production / `REQUIRE_ADMIN_AUTH`; rate limit login |
+| Admin | Cookie `netti_admin_session` HttpOnly/SameSite=Lax/Secure(prod), HMAC, TTL 8 jam, role ADMIN; fail-closed di semua environment bila `WEBSITE_ADMIN_API_SECRET` tidak diset; rate limit login |
 | Rate limit | 10 bucket, identitas klien aman terhadap spoof XFF, Upstash + failover memory |
 | Header | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, CSP `frame-ancestors 'self'`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` |
-| Upload | Auth admin, rate limit, Sharp verifikasi format, batas 5 MB & 25M piksel, resize, WebP, nama acak |
+| Upload | Auth admin, rate limit, `Content-Length` guard sebelum multipart parse, batas 5 MB & 25 MP, Sharp verifikasi format, resize, WebP, nama acak, jalur `removeWhiteBg` dibatasi 2 MB & dimensi output |
 | Error | `captureServerError` meredaksi key sensitif (secret/token/cookie/signature/whatsapp/email/address/card/cvv…); webhook HTTPS |
 | Data | Zero-HPP DTO; fail-closed; legal consent + versi kebijakan; cookie referral HttpOnly 14 hari |
 | DB | Role `netti_web_app` least-privilege, tanpa akses tabel sensitif; stok atomik + ledger |
@@ -27,7 +27,7 @@
 - Admin belum 2FA, belum RBAC multi-pengguna, belum audit log server-side.
 - Pelanggan belum punya autentikasi/sesi.
 - `images.remotePatterns` menerima semua `https://**`; `unoptimized: true`.
-- Dev tanpa `WEBSITE_ADMIN_API_SECRET` mengizinkan akses admin (fail-open di non-production) — jangan diekspos ke jaringan.
+- Tanpa `WEBSITE_ADMIN_API_SECRET`, akses admin/upload ditolak di semua mode (fail-closed), termasuk development.
 - Tidak ada manajemen/pencabutan sesi (cookie valid sampai exp).
 - `npm run check` belum hijau (3 error tsc) — risiko regresi.
 

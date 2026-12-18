@@ -14,7 +14,7 @@
 | Upload banner desktop | Resize max **1600×760**, WebP quality 86 (Sharp) |
 | Upload banner mobile | Resize max **900×600**, WebP quality 86 |
 | Ukuran file upload | Maks **5 MB**, format JPG/PNG/WebP; maks 25 juta piksel |
-| Logo (removeWhiteBg) | PNG transparan hasil `convertLogoToTransparentPng` |
+| Logo (removeWhiteBg) | PNG transparan hasil `convertLogoToTransparentPng`, maks 1600×760 (desktop) / 900×600 (mobile), ≤2 MB |
 | Gambar below-the-fold | `loading="lazy"` |
 | Cache katalog | `max-age=15, stale-while-revalidate=30` (OPS) / revalidate 30 (TECH PLAN) |
 | Font | Self-hosted `@fontsource/plus-jakarta-sans` (zero layout shift) |

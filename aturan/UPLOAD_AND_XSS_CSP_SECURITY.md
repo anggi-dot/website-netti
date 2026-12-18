@@ -1,12 +1,12 @@
 # UPLOAD, XSS & CSP SECURITY — website_netti
 
-> Status: 🟡 Upload aman + header dasar ada; CSP penuh belum. Diperbarui: 2026-12-16.
+> Status: 🟡 Upload aman + header dasar ada; CSP penuh belum. Diperbarui: 2026-12-19.
 
 ## Upload gambar banner
 - Auth admin + rate limit `admin_write`; hanya role admin.
-- Validasi ukuran/tipe via `bannerUploadMetaSchema` (JPG/PNG/WebP, maks 5 MB).
-- Verifikasi isi biner via Sharp metadata; `limitInputPixels: 25_000_000`; tolak selain JPG/PNG/WebP (`INVALID_IMAGE_CONTENT`).
-- Re-encode ke WebP (quality 86) / PNG transparan → menghapus metadata & risiko polyglot; nama file acak; disimpan di `public/banners/uploads/`, path tidak berasal dari input.
+- Validasi ukuran/tipe via `bannerUploadMetaSchema` (JPG/PNG/WebP, maks 5 MB). `Content-Length` > 5 MB + 512 KB overhead ditolak 413 **sebelum** `request.formData()`; error parsing multipart → 400 `INVALID_MULTIPART` tanpa stack trace.
+- Verifikasi isi biner via Sharp metadata; `limitInputPixels: 25_000_000`; dimensi `width×height` dicek ulang; >25 MP → `IMAGE_TOO_LARGE`; tolak selain JPG/PNG/WebP (`INVALID_IMAGE_CONTENT`).
+- Re-encode ke WebP (quality 86) / PNG transparan → menghapus metadata & risiko polyglot; nama file acak; disimpan di `public/banners/uploads/`, path diverifikasi tetap di bawah direktori upload. Jalur `removeWhiteBg` memakai `limitInputPixels` 25 MP, output maks 1600×760 (desktop) / 900×600 (mobile) dan PNG ≤2 MB (resize + kompresi/palette fallback).
 - Header error generik; detail dicatat via `captureServerError` (redaksi).
 - Risiko tersisa: file yatim (belum ada cleanup), filesystem persisten diperlukan.
 

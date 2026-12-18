@@ -7,7 +7,7 @@
 - Secret: env `WEBSITE_ADMIN_API_SECRET`; login menggunakan `timingSafeStringEqual`.
 - Sesi: cookie **`netti_admin_session`** = payload base64url `{ role: "ADMIN", exp }` + HMAC-SHA256; TTL **8 jam**; `HttpOnly`, `SameSite=Lax`, `Secure` di production; `path=/`.
 - Otorisasi: `verifyAdminRequest()` menerima cookie sesi **atau** header `x-admin-secret` / `Authorization: Bearer <secret>` (untuk otomasi).
-- Fail-closed: di production atau bila `REQUIRE_ADMIN_AUTH=true`, tanpa secret → akses admin ditolak. Di luar itu (dev tanpa secret) akses diizinkan — hati-hati.
+- Fail-closed: tanpa `WEBSITE_ADMIN_API_SECRET`, akses admin ditolak di semua environment (termasuk development); login admin mengembalikan 503 `AUTH_NOT_CONFIGURED`.
 - Redirect login divalidasi anti open-redirect (`resolveSafeRedirectTarget`).
 
 ## Halaman & API admin

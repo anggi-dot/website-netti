@@ -1,10 +1,10 @@
 # TESTING — website_netti
 
-> Diperbarui: 2026-12-16.
+> Diperbarui: 2026-12-19.
 
 ## Framework
-- **Vitest 5.1.2**, test di `src/lib/*.test.ts` (6 file saat ini).
-- Tidak ada Playwright/Cypress terpasang; tidak ada test route/UI otomatis.
+- **Vitest 5.1.2**, test di `src/lib/*.test.ts` (8 file saat ini; alias `@` lewat `vitest.config.ts`).
+- Tidak ada Playwright/Cypress terpasang; belum ada test UI/E2E. Test route upload & login admin berbasis Vitest ada di `upload-security.test.ts` dan `admin-auth-route.test.ts`.
 
 ## File test & cakupan
 | File | Fokus |
@@ -14,20 +14,22 @@
 | `src/lib/compliance.test.ts` | Consent, legal/config |
 | `src/lib/reliability.test.ts` | Error tracker, redaksi, rate limit |
 | `src/lib/format.test.ts` | Format IDR, status order/berat |
-| `src/lib/studio-store.test.ts` | Skema studio (3 test gagal) + model stok |
+| `src/lib/studio-store.test.ts` | Skema studio (3 test gagal baseline) + model stok |
+| `src/lib/upload-security.test.ts` | Guard upload: Content-Length, ukuran file, MIME/konten, SVG/GIF, traversal, >25 MP, removeWhiteBg, preflight klien |
+| `src/lib/admin-auth-route.test.ts` | Login admin fail-closed tanpa secret |
 
-## Status aktual (2026-12-16)
+## Status aktual (2026-12-19)
 ```text
-node node_modules/vitest/vitest.mjs run --pool=threads --no-file-parallelism
-Test Files  1 failed | 5 passed (6)
-Tests       3 failed | 33 passed (36)
+npx vitest run --pool=threads
+Test Files  1 failed | 7 passed (8)
+Tests       3 failed | 51 passed (54)
 ```
 3 kegagalan di `studio-store.test.ts`:
 - impor `DEFAULT_STUDIO_CONFIG` yang tidak diekspor (tersedia `DEFAULT_STUDIO_SECTIONS`/`DEFAULT_STUDIO_POPUP`);
 - field `welcomeCtaUrl` yang kini `welcomeModalCtaUrl`;
 - payload test tanpa `popupConfig` akibat perubahan skema.
 
-`tsc --noEmit` gagal 3 error (lihat `DEBUG_PLAYBOOK.md`). `npm run lint`/`build` belum dijalankan.
+`tsc --noEmit` masih gagal 3 error baseline `studio-store` (lihat `DEBUG_PLAYBOOK.md`), tanpa error baru di luar baseline. `npm run lint` lulus (exit 0, 0 warning); `npm run build` belum dijalankan.
 
 ## Cara menjalankan
 ```bash
