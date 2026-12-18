@@ -21,7 +21,7 @@
 - Font self-hosted; tanpa library CSS berat.
 
 ## Yang belum ada / catatan
-- Tidak ada pembersihan file yatim di `public/banners/uploads` saat banner dihapus/diganti (perlu ditambahkan hati-hati, hanya file yang tidak direferensikan).
+- Pembersihan file yatim `public/banners/uploads` dilakukan saat PATCH/DELETE banner (`src/lib/banner-asset-cleanup.ts`): hanya path terverifikasi di dalam uploads, bukan fallback `hero-*`, dan tidak dipakai banner lain. Jika BOS gagal list setelah mutasi, file dibiarkan untuk cleanup berikutnya (tidak menggagalkan aksi admin).
 - Upload lokal butuh filesystem persisten (bukan serverless read-only).
 - Belum ada laporan ukuran bundle / audit Lighthouse.
 

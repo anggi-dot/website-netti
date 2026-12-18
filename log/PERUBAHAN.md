@@ -5,6 +5,31 @@ Semua perubahan pada workspace ini dicatat di sini. Format: tanggal (Asia/Jakart
 
 
 
+## 2026-12-19 — Fase 5: DESIGN.md, WCAG Lint & Cleanup Upload Banner Yatim
+
+**Oleh:** Agen (sesuai persetujuan pengguna)
+
+**Branch:** `feat/fase-5-design-and-cleanup` (dari `main`; belum di-push)
+
+**Diubah:**
+- `aturan/DESIGN.md` (baru) — YAML tokens + rationale sesuai format `@google/design.md`; sinkron dengan token `globals.css` (`#F8FAFC`, `#DB2777`, `#BE185D`), Plus Jakarta Sans without alternates, `tabular-nums`, target sentuh 44px, dan guard zero-data-fiktif.
+- `package.json` + `package-lock.json` — `@google/design.md` devDependency; script `design:lint`.
+- `.github/workflows/ci.yml` — gate `npm run design:lint` setelah `npm ci`.
+- `src/lib/banner-asset-cleanup.ts` (baru) — verifikasi path `public/banners/uploads`, tolak fallback/traversal/external, cleanup file yatim yang tidak direferensikan banner lain; `src/lib/banner-asset-cleanup.test.ts` (3 test).
+- `src/app/api/admin/website/banners/[id]/route.ts` — PATCH & DELETE mengambil URL lama, menjalankan cleanup best-effort setelah mutasi BOS berhasil; kegagalan cleanup tidak menggagalkan aksi admin.
+- Dokumen: `MEDIA_ASSET_OPTIMIZATION.md`, `TESTING.md`, `CICD.md`, `STATE_AND_DECISIONS.md`.
+
+**Verifikasi:**
+- `npm run design:lint` → 0 errors, 8 warnings orphaned-tokens.
+- `npm run lint` → exit 0, 0 warning.
+- `npm run typecheck` → exit 0.
+- `npx vitest run --pool=threads` → 13 files, 69 tests passed.
+- `npm run build` → sukses (Next.js 16.5.1, 32 halaman); warning dynamic filesystem access pada helper sudah di-suppress dengan `turbopackIgnore`.
+
+**Status:** Selesai Fase 5; commit lokal sebelum Fase 6.
+
+---
+
 ## 2026-12-19 — Fase 4: Fix Baseline, Playwright E2E 390/1440, Build & CI/CD
 
 **Oleh:** Agen (sesuai persetujuan pengguna)

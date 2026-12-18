@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BosConnectorError, deleteAdminBanner, updateAdminBanner } from "@/lib/bos-client";
+import { BosConnectorError, deleteAdminBanner, fetchAdminBanners, updateAdminBanner } from "@/lib/bos-client";
+import {
+  cleanupOrphanedBannerAssets,
+  extractBannerImageUrls,
+} from "@/lib/banner-asset-cleanup";
 import { websiteBannerPatchSchema } from "@/lib/banner-schema";
 import { verifyAdminRequest } from "@/lib/auth-security";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -7,6 +11,26 @@ import { parseSafeJsonBody } from "@/lib/security";
 
 const SAFE_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+async function findBannerImageUrls(id: string): Promise<string[]> {
+  try {
+    const banners = await fetchAdminBanners(true);
+    const existing = banners.find((banner) => banner.id === id);
+    return existing ? extractBannerImageUrls(existing) : [];
+  } catch {
+    // Cleanup is best-effort and must never block a valid admin mutation.
+    return [];
+  }
+}
+
+async function cleanupBannerImages(candidateUrls: string[]): Promise<void> {
+  if (candidateUrls.length === 0) return;
+  try {
+    const remainingBanners = await fetchAdminBanners(true);
+    await cleanupOrphanedBannerAssets({ candidates: candidateUrls, remainingBanners });
+  } catch {
+    // Leave an orphan for later cleanup rather than failing the mutation.
+  }
+}
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
@@ -76,8 +100,9 @@ export async function PATCH(
     if (d.endDate !== undefined) {
       payload.endDate = d.endDate && d.endDate.trim() ? new Date(d.endDate).toISOString() : null;
     }
-
+    const previousImageUrls = await findBannerImageUrls(id);
     const banner = await updateAdminBanner(id, payload);
+    await cleanupBannerImages(previousImageUrls);
     return NextResponse.json({ banner });
   } catch (err) {
     if (err instanceof BosConnectorError) {
@@ -122,7 +147,9 @@ export async function DELETE(
   }
 
   try {
+    const previousImageUrls = await findBannerImageUrls(id);
     const result = await deleteAdminBanner(id);
+    await cleanupBannerImages(previousImageUrls);
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof BosConnectorError) {

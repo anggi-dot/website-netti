@@ -22,12 +22,13 @@
 | D-14 | Pickup memakai lokasi Playforia Lantai 2 (fallback di `legal-config`) dan voucher checkout divalidasi ke BOS; tidak ada kode promo hardcoded | Zero promo fiktif & informasi pickup konsisten | Alamat jalan hanya dari env; progress subsidi hanya untuk voucher `FREE_SHIPPING` tervalidasi |
 | D-15 | Splash overlay dihapus; React Query hanya di admin Banner CMS; fallback hero WebP; katalog di-cache/dedupe per filter 15s; logo header GPU-only | LCP/CLS/bundle lebih baik tanpa mengorbankan data BOS | `images.unoptimized` tetap aktif sampai semua gambar migrasi ke `next/image`; wildcard remote dihapus |
 | D-16 | Baseline `studio route`/`studio-store.test.ts` diperbaiki; Playwright E2E 390/1440 dengan mock BOS lokal; GitHub Actions gate rilis | Rilis punya gate otomatis dan regresi layout/checkout tertangkap | E2E mock bukan pengganti uji BOS asli; CI belum dieksekusi dari mesin lokal |
+| D-17 | `aturan/DESIGN.md` (designmd YAML tokens + rationale) menjadi sumber token; cleanup upload banner yatim hanya di `public/banners/uploads` dan bukan fallback/shared | Desain dan aset tidak drift; file yatim aman dibersihkan | `design:lint` masuk CI; cleanup best-effort jika BOS list gagal |
 
 ## Status implementasi (per 2026-12-19)
 - ✅ Katalog/produk/keranjang/checkout/lacak, consent, wishlist lokal, legal pages, admin CMS (banner + studio), referral tracking, voucher validation, payment simulator sandbox.
 - 🟡 Referral: baru tracking; wallet/komisi tidak di repo. Member: halaman marketing + env harga; poin tidak di repo.
 - ⛔ Tidak ada di repo: auth pelanggan (login/password/OTP), 2FA/RBAC admin, loyalty points/tiers, wallet/komisi anti-fraud, admin flash sale khusus.
-- ✅ Kualitas: `tsc --noEmit` lulus; `vitest` (threads) 12 file/66 test lulus; `npm run lint` lulus; `npm run build` sukses; Playwright E2E 6 test lulus (mock BOS, 390×844 & 1440×900).
+- ✅ Kualitas: `design:lint` 0 errors; `tsc --noEmit` lulus; `vitest` (threads) 13 file/69 test lulus; `npm run lint` lulus; `npm run build` sukses; Playwright E2E 6 test lulus (mock BOS, 390×844 & 1440×900).
 
 ## Risiko terbuka
 1. `images.unoptimized: true` dipertahankan (gambar storefront masih `<img>`); wildcard `https://**` sudah dihapus. LCP/CLS/bundle belum diukur di browser nyata/Lighthouse.
